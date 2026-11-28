@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "The array arrives sorted and you may use only O(1) extra space. What changes?",
+    "changedConstraint": "sorted input, O(1) extra space",
+    "newApproach": "Two pointers from both ends: move the left one up when the sum is too small, the right one down when it is too large",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Two pointers from both ends: move the left one up when the sum is too small, the right one down when too large",
+      "Keep the hash map; sorting does not help",
+      "Binary search for each element's partner using a hash set"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Now return every pair of values that reaches target, each pair once. What must change?",
+    "changedConstraint": "all distinct value pairs instead of one pair of positions",
+    "newApproach": "Keep scanning after a match and track which values were already paired so no pair repeats",
+    "newComplexity": "O(n) average time, O(n) space",
+    "options": [
+      "Keep scanning after a match and track which values were already paired so no pair repeats",
+      "Nothing: the first match is enough",
+      "Switch to dynamic programming"
+    ],
+    "answer": 0
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "cues": [
+    "Two positions whose values combine to a fixed total",
+    "Each value's partner is fully determined by the target",
+    "Positions, not values, are returned, so the original order must survive"
+  ],
+  "misleadingCues": [
+    "\"Pair\" suggests two pointers, but the array is unsorted and sorting loses the positions",
+    "\"Exactly one answer\" tempts an early exit before the self-pairing guard is in place"
+  ],
+  "cards": ["hashing", "two-pointers"],
+  "threats": [
+    "Equal values at two positions (target is twice a value)",
+    "A lone value equal to target / 2 that must not pair with itself",
+    "n = 100,000 with the pair at the very end"
+  ]
+}

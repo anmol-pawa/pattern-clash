@@ -1,0 +1,112 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "outer-loop",
+        "title": "Pick the first position",
+        "lines": ["const int n = (int)nums.size();", "for (int i = 0; i < n; ++i) {"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the inner loop start at i + 1?",
+          "options": [
+            "Pairs need two different positions, and each unordered pair is checked once",
+            "To skip negative values",
+            "Because the answer is always adjacent"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting the inner loop at 0 pairs an element with itself and checks every pair twice."
+      },
+      {
+        "id": "inner-loop",
+        "title": "Try every partner",
+        "lines": [
+          "    for (int j = i + 1; j < n; ++j) {",
+          "        if ((long long)nums[i] + nums[j] == target) return {i, j};",
+          "    }"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why widen to long long before adding?",
+          "options": ["Two values near 10⁹ sum past INT_MAX", "Comparisons are faster on long long", "The target might be a fraction"],
+          "answer": 0
+        },
+        "mistake": "Adding two ints near 10⁹ overflows, which is undefined behaviour."
+      },
+      {
+        "id": "close-brute",
+        "title": "Close and fall back",
+        "lines": ["}", "return {};"],
+        "edge": false,
+        "why": {
+          "prompt": "When is the final return {} reached?",
+          "options": ["Never for valid input, but every path must return", "When the array is empty", "When the pair is found"],
+          "answer": 0
+        },
+        "mistake": "Leaving out the final return is undefined behaviour in C++ even if valid input never reaches it."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "declare-seen",
+        "title": "Declare state",
+        "lines": ["unordered_map<int, int> seen;  // value -> index"],
+        "edge": false,
+        "why": {
+          "prompt": "Why key the map by value rather than by index?",
+          "options": [
+            "We look up the value we still need, so it must be the key",
+            "Maps keep their keys sorted",
+            "Indices might repeat"
+          ],
+          "answer": 0
+        },
+        "mistake": "Keying by index forces a scan to find the needed value, which is the O(n²) brute force again."
+      },
+      {
+        "id": "loop-need",
+        "title": "Loop and complement",
+        "lines": ["for (int i = 0; i < (int)nums.size(); ++i) {", "    int need = target - nums[i];"],
+        "edge": false,
+        "why": {
+          "prompt": "What does need represent?",
+          "options": ["The value that would complete a pair with nums[i]", "The largest value seen so far", "The index of the answer"],
+          "answer": 0
+        },
+        "mistake": "Computing nums[i] − target flips the sign and never matches."
+      },
+      {
+        "id": "check-before-insert",
+        "title": "Check, then remember",
+        "lines": ["    auto it = seen.find(need);", "    if (it != seen.end()) return {it->second, i};", "    seen[nums[i]] = i;"],
+        "edge": true,
+        "why": {
+          "prompt": "Why look up need before inserting nums[i]?",
+          "options": [
+            "So an element never pairs with itself, while equal values at two positions still match",
+            "Lookups are faster than inserts",
+            "To keep the map sorted"
+          ],
+          "answer": 0
+        },
+        "mistake": "Inserting first lets target = 2 × nums[i] pair an element with itself."
+      },
+      {
+        "id": "close-loop",
+        "title": "Close and fall back",
+        "lines": ["}", "return {};"],
+        "edge": false,
+        "why": {
+          "prompt": "When is the final return {} reached?",
+          "options": [
+            "Never for valid input, but the function must still return on every path",
+            "When the array is empty",
+            "When the pair is found"
+          ],
+          "answer": 0
+        },
+        "mistake": "Leaving out the final return is undefined behaviour in C++ even if valid input never reaches it."
+      }
+    ]
+  }
+}

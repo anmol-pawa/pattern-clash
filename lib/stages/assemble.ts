@@ -12,8 +12,13 @@ function signature(spec: FunctionSpec): string {
 /** With `bodies` (one typed text per component) it assembles the player's code instead of the reference lines. */
 export function assemble(problem: StageProblem, bodies?: readonly string[]): string {
   const lines = bodies ? bodies.flatMap((b) => b.split("\n")) : problem.components.flatMap((c) => c.lines);
+  return assembleLines(problem.driver, lines);
+}
+
+/** Wraps method-body lines in the fixed `class Solution` signature (CURR §4: components plus signature must compile). */
+export function assembleLines(spec: FunctionSpec, lines: readonly string[]): string {
   const body = lines.map((line) => INDENT + line);
-  return ["class Solution {", "public:", `    ${signature(problem.driver)} {`, ...body, "    }", "};", ""].join("\n");
+  return ["class Solution {", "public:", `    ${signature(spec)} {`, ...body, "    }", "};", ""].join("\n");
 }
 
 /** "nums = [3, 8, 5, 12], target = 17" → harness lines "[3,8,5,12]\n17" (one LC literal per parameter, in order). */
