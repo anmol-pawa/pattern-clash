@@ -1,13 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { TICK_HZ } from "@/lib/battle/constants";
 import type { CardDef, Phase } from "@/lib/battle/types";
 import { isClean, RUBRIC, SCOUT_SECONDS } from "@/lib/stages/machine";
 import { patternName } from "@/lib/stages/patterns";
 import type { StageAction, StageProblem, StageState } from "@/lib/stages/types";
+import { useBuildMode } from "../useBuildMode";
 import styles from "./battle.module.css";
 import { Choices } from "./Choices";
+
+/** The editor is split out and client-only, so phones (Parsons) never download CodeMirror. */
+const CodeEditor = dynamic(() => import("./CodeEditor"), {
+  ssr: false,
+  loading: () => <p className={styles.dim}>Loading the editor…</p>,
+});
 
 /** What the panels need from the running sim, refreshed a few times a second. */
 export interface SimSnapshot {
@@ -79,10 +87,74 @@ export function ScoutPanel({ problem, stage, sim, dispatch }: PanelProps) {
 }
 
 export function BrutePanel({ problem, dispatch }: PanelProps) {
+  const mode = useBuildMode();
+  const handlePick = (option: number) => {
+    // Lock the Build input mode for this battle before Build starts.
+    dispatch({ type: "setBuildMode", mode });
+    dispatch({ type: "answerBrute", option });
+  };
   return (
     <>
       <p className={styles.stageHead}>Brute force first</p>
-      <Choices legend={problem.brute.prompt} options={problem.brute.options} selected={null} onPick={(option) => dispatch({ type: "answerBrute", option })} />
+      <Choices legend={problem.brute.prompt} options={problem.brute.options} selected={null} onPick={handlePick} />
+    </>
+  );
+}
+
+/** Components already built, as context above the editor. */
+function BuiltSoFar({ stage }: { stage: StageState }) {
+  const done = stage.build.typed.slice(0, stage.build.index).join("\n");
+  if (!done) return null;
+  return (
+    <pre className={styles.code} aria-label="Built so far">
+      {done}
+    </pre>
+  );
+}
+
+function TypePlace({ problem, stage, dispatch }: PanelProps) {
+  const { index, typed, checkNote } = stage.build;
+  const comp = problem.components[index];
+  const lineCount = comp.lines.length;
+  return (
+    <>
+      <BuiltSoFar stage={stage} />
+      <CodeEditor
+        key={index}
+        initial={typed[index]}
+        label={`Type the ${comp.title} component`}
+        hint={`${lineCount} line${lineCount === 1 ? "" : "s"}: ${comp.title.toLowerCase()}`}
+        onChange={(text) => dispatch({ type: "typeComponent", text })}
+      />
+      <p className={styles.dim}>Spacing and comments are ignored; every name, number and symbol counts.</p>
+      {checkNote && <p className={styles.warn}>{checkNote}</p>}
+      <div className={styles.actions}>
+        <button type="button" className={styles.primary} disabled={typed[index].trim() === ""} onClick={() => dispatch({ type: "checkTyped" })}>
+          Check
+        </button>
+        {checkNote && (
+          <button type="button" className={styles.secondary} onClick={() => dispatch({ type: "keepMine" })}>
+            Keep mine
+          </button>
+        )}
+        <button type="button" className={styles.secondary} onClick={() => dispatch({ type: "peekComponent" })}>
+          Peek
+        </button>
+      </div>
+    </>
+  );
+}
+
+function TypedReview({ stage }: { stage: StageState }) {
+  const { index, typed, progress } = stage.build;
+  const p = progress[index];
+  const tag = p.peeked ? "Peeked" : p.kept ? "Your version, kept: the judge will decide" : "Typed";
+  return (
+    <>
+      <p className={styles.dim}>{tag}</p>
+      <pre className={styles.code} aria-label="Typed component">
+        {typed[index]}
+      </pre>
     </>
   );
 }
@@ -100,22 +172,39 @@ function ReviewNote({ problem, stage }: { problem: StageProblem; stage: StageSta
   );
 }
 
-export function BuildPanel({ problem, stage, dispatch }: PanelProps) {
+export function BuildPanel(props: PanelProps) {
+  const { problem, stage, dispatch } = props;
   const { index, step, order, progress } = stage.build;
   const comp = problem.components[index];
   const p = progress[index];
   const pool = order[index].filter((line) => line >= p.placed);
   const last = index === problem.components.length - 1;
+  const isTyping = stage.build.mode === "type";
+  if (step === "judging") {
+    return (
+      <>
+        <p className={styles.stageHead}>Judging</p>
+        <p className={styles.text} role="status">
+          Compiling your solution and running the samples and hidden tests…
+        </p>
+        <p className={styles.dim}>The first run downloads the C++ compiler (about 100 MB), which can take a minute.</p>
+      </>
+    );
+  }
   return (
     <>
       <p className={styles.stageHead}>
         Build · {index + 1}/{problem.components.length} {comp.title}
       </p>
       {stage.brute !== null && <p className={styles.dim}>{problem.brute.note}</p>}
-      <pre className={styles.code} aria-label="Placed lines">
-        {comp.lines.slice(0, p.placed).join("\n") || " "}
-      </pre>
-      {step === "place" && (
+      {isTyping && step === "place" && <TypePlace problem={problem} stage={stage} sim={props.sim} dispatch={dispatch} />}
+      {isTyping && step !== "place" && <TypedReview stage={stage} />}
+      {!isTyping && (
+        <pre className={styles.code} aria-label="Placed lines">
+          {comp.lines.slice(0, p.placed).join("\n") || " "}
+        </pre>
+      )}
+      {!isTyping && step === "place" && (
         <div className={styles.pool} role="group" aria-label="Lines to place">
           {pool.map((line) => (
             <button key={line} type="button" className={styles.line} onClick={() => dispatch({ type: "placeLine", line })}>
@@ -188,6 +277,11 @@ export function ProvePanel(props: PanelProps) {
   return (
     <>
       <p className={styles.stageHead}>Prove the complexity</p>
+      {stage.judge && (
+        <p className={stage.judge.verdict === "AC" ? styles.good : styles.warn} role="status">
+          Judge: {stage.judge.note}
+        </p>
+      )}
       <Choices legend={time.prompt} options={time.options} selected={prove.time} onPick={(option) => dispatch({ type: "answerComplexity", field: "time", option })} />
       <Choices legend={space.prompt} options={space.options} selected={prove.space} onPick={(option) => dispatch({ type: "answerComplexity", field: "space", option })} />
       <Choices legend={derivation.prompt} options={derivation.options} selected={prove.derivation} onPick={(option) => dispatch({ type: "answerComplexity", field: "derivation", option })} />

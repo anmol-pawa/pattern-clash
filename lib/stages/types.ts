@@ -1,5 +1,5 @@
 /** Battle-stage types (GDD §4). A provisional problem shape: P1.4 replaces it with the full package format (GDD §6). */
-import type { CardDef, Phase, Threat } from "@/lib/battle/types";
+import type { CardDef, HiddenGroup, Phase, Threat } from "@/lib/battle/types";
 import type { FunctionSpec } from "@/lib/judge/harness/driver";
 
 export interface Choice {
@@ -49,13 +49,28 @@ export interface StageProblem {
 }
 
 export type StageName = "scout" | "brute" | "build" | "prove" | "overtime" | "results";
-export type BuildStep = "place" | "why" | "review";
+export type BuildStep = "place" | "why" | "review" | "judging";
+/** Mobile places shuffled lines (Parsons); desktop types each component from memory. */
+export type BuildMode = "parsons" | "type";
 export type ProveStep = "complexity" | "explain";
 
 export interface ComponentProgress {
   placed: number;
   mistakes: number;
   why: number | null;
+  /** Type mode: the player revealed the reference instead of typing it. */
+  peeked: boolean;
+  /** Type mode: the player kept their own version after it failed the token check. */
+  kept: boolean;
+}
+
+/** What the real judge reported for the assembled code (type mode only). */
+export interface JudgeSummary {
+  verdict: string;
+  samples: readonly boolean[];
+  hidden: Readonly<Record<HiddenGroup, boolean>>;
+  /** One line for the player: the first failure, or the compile error. */
+  note: string;
 }
 
 export interface StageState {
@@ -63,8 +78,13 @@ export interface StageState {
   scout: { picks: string[]; correctAtTick: number | null; timedOut: boolean };
   brute: number | null;
   build: {
+    mode: BuildMode;
     index: number;
     step: BuildStep;
+    /** Type mode: the text typed for each component. */
+    typed: readonly string[];
+    /** Type mode: feedback from the last failed check of the current component. */
+    checkNote: string | null;
     /** Display order of each component's lines (indices into `lines`), shuffled from the battle seed. */
     order: readonly (readonly number[])[];
     progress: readonly ComponentProgress[];
@@ -81,13 +101,20 @@ export interface StageState {
   };
   followups: readonly number[];
   phase: Phase;
+  judge: JudgeSummary | null;
 }
 
 export type StageAction =
   | { type: "pickCard"; cardId: string; handIndex: number; tick: number }
   | { type: "scoutTimeout" }
   | { type: "answerBrute"; option: number }
+  | { type: "setBuildMode"; mode: BuildMode }
   | { type: "placeLine"; line: number }
+  | { type: "typeComponent"; text: string }
+  | { type: "checkTyped" }
+  | { type: "peekComponent" }
+  | { type: "keepMine" }
+  | { type: "judged"; result: JudgeSummary }
   | { type: "answerWhy"; option: number }
   | { type: "nextComponent" }
   | { type: "answerComplexity"; field: "time" | "space" | "derivation"; option: number }
