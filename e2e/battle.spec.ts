@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PAIR_TO_TARGET as P } from "../lib/stages/demoProblem";
 
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 360_000 });
 
 const stage = (page: Page, name: string) => expect(page.locator(`main[data-stage=${name}]`)).toBeVisible();
 const pick = (page: Page, legend: string, option: string) =>
@@ -27,16 +27,43 @@ test("one problem plays end to end: scout, brute, build, prove, explain, overtim
   await stage(page, "brute");
   await pick(page, P.brute.prompt, P.brute.options[P.brute.answer]);
 
-  // Build: tap each component's lines into order, answer its why, move on.
   await stage(page, "build");
+  const isTyping = info.project.name === "desktop";
   for (const [i, comp] of P.components.entries()) {
-    for (const line of comp.lines) {
-      await page.getByRole("group", { name: "Lines to place" }).getByRole("button", { name: line.trim(), exact: true }).click();
+    if (isTyping) {
+      // Desktop: type the component into CodeMirror and check it. The first one is typed wrong once on purpose.
+      const editor = page.getByLabel(`Type the ${comp.title} component`);
+      await editor.click();
+      if (i === 0) {
+        await page.keyboard.type("map<int, int> seen;");
+        await page.getByRole("button", { name: "Check", exact: true }).click();
+        await expect(page.getByText("First difference on line 1, at `map`.")).toBeVisible();
+        await expect(page.getByRole("button", { name: "Keep mine" })).toBeVisible();
+        await shot("build-feedback");
+        await editor.click();
+        await page.keyboard.press("ControlOrMeta+a");
+        await page.keyboard.press("Delete");
+      }
+      for (const [k, line] of comp.lines.entries()) {
+        if (k > 0) await page.keyboard.press("Enter");
+        await page.keyboard.type(line.trim());
+      }
+      if (i === 2) await shot("build");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+    } else {
+      // Phones: tap each component's lines into order.
+      for (const line of comp.lines) {
+        await page.getByRole("group", { name: "Lines to place" }).getByRole("button", { name: line.trim(), exact: true }).click();
+      }
+      if (i === 2) await shot("build");
     }
-    if (i === 2) await shot("build");
     await pick(page, comp.why.prompt, comp.why.options[comp.why.answer]);
-    await expect(page.getByText("Clean build")).toBeVisible();
+    await expect(page.getByText(isTyping && i === 0 ? "Not clean" : "Clean build")).toBeVisible();
     await page.getByRole("button", { name: i === P.components.length - 1 ? "Run samples" : "Next component" }).click();
+  }
+  if (isTyping) {
+    // The real judge compiles the typed code in a worker (cold toolchain download included) and runs every group.
+    await expect(page.getByText("Judge: Every sample and hidden test passed.")).toBeVisible({ timeout: 240_000 });
   }
 
   // Prove and explain.

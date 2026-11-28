@@ -6,7 +6,7 @@ import { TICK_HZ } from "@/lib/battle/constants";
 import { createBattle, focusOf, resultOf } from "@/lib/battle/sim";
 import type { BattleState } from "@/lib/battle/types";
 import { createStages, reduceStage, SCOUT_SECONDS } from "@/lib/stages/machine";
-import { battleConfig, seedWithPattern } from "@/lib/stages/registry";
+import { battleConfig, hiddenTestsFor, seedWithPattern } from "@/lib/stages/registry";
 import type { StageAction, StageProblem } from "@/lib/stages/types";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import styles from "./battle.module.css";
@@ -83,6 +83,29 @@ function Battle({ problem, seed, onRestart }: BattleProps) {
       runnerRef.current = null;
     };
   }, [problem, seed, dispatch]);
+
+  // Typed code goes to the real judge (compile + run in sandboxed workers); the result comes back as `judged`.
+  // Keyed on the build step, not the stage: overtime arriving mid-judge must not cancel the run.
+  const isJudging = stage.build.step === "judging" && stage.judge === null;
+  useEffect(() => {
+    if (!isJudging) return;
+    let cancelled = false;
+    const typed = stageRef.current.build.typed;
+    void import("@/lib/stages/battleJudge").then(async ({ judgeBattle, judgeFailure }) => {
+      let result;
+      try {
+        const client = await import("@/lib/judge/client");
+        result = await judgeBattle(problem, typed, hiddenTestsFor(problem.slug, seed), { compile: (src) => client.compileCpp(src), run: client.runWasm });
+      } catch (err: unknown) {
+        // A judge that cannot run (worker or toolchain download failed) must not freeze the battle.
+        result = judgeFailure(problem, err instanceof Error ? err.message : String(err));
+      }
+      if (!cancelled) dispatch({ type: "judged", result });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isJudging, problem, seed, dispatch]);
 
   const props = { problem, stage, sim, dispatch };
   return (

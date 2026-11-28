@@ -9,8 +9,10 @@ function signature(spec: FunctionSpec): string {
   return `${spec.returns} ${spec.name}(${params})`;
 }
 
-export function assemble(problem: StageProblem): string {
-  const body = problem.components.flatMap((c) => c.lines).map((line) => INDENT + line);
+/** With `bodies` (one typed text per component) it assembles the player's code instead of the reference lines. */
+export function assemble(problem: StageProblem, bodies?: readonly string[]): string {
+  const lines = bodies ? bodies.flatMap((b) => b.split("\n")) : problem.components.flatMap((c) => c.lines);
+  const body = lines.map((line) => INDENT + line);
   return ["class Solution {", "public:", `    ${signature(problem.driver)} {`, ...body, "    }", "};", ""].join("\n");
 }
 

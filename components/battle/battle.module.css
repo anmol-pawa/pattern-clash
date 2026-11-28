@@ -251,7 +251,8 @@
 
 .secondary {
   border: 1px solid rgba(62, 240, 255, 0.35);
-  color: var(--ink-dim);
+  background: transparent;
+  color: var(--ink);
 }
 
 .textarea {

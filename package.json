@@ -21,6 +21,11 @@
     "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "2.1.0",
     "@yowasp/clang": "22.0.0-git20695-13",

@@ -2,7 +2,15 @@
 import { createBattle } from "@/lib/battle/sim";
 import type { BattleConfig } from "@/lib/battle/types";
 import { PAIR_TO_TARGET } from "./demoProblem";
+import { pairToTargetHidden, type HiddenTests } from "./demoTests";
 import type { StageProblem } from "./types";
+
+/** Hidden-test generators live beside, not inside, the problem: the problem is passed from a server component. */
+const HIDDEN: Readonly<Record<string, (seed: number) => HiddenTests[]>> = { [PAIR_TO_TARGET.slug]: pairToTargetHidden };
+
+export function hiddenTestsFor(slug: string, seed: number): HiddenTests[] {
+  return Object.hasOwn(HIDDEN, slug) ? HIDDEN[slug](seed) : [];
+}
 
 const PROBLEMS: Readonly<Record<string, StageProblem>> = { [PAIR_TO_TARGET.slug]: PAIR_TO_TARGET };
 

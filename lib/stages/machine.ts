@@ -4,7 +4,8 @@
  */
 import { shuffle } from "@/lib/battle/rng";
 import type { BattleInput, HiddenGroup } from "@/lib/battle/types";
-import type { ComponentProgress, StageAction, StageProblem, StageState } from "./types";
+import type { ComponentProgress, JudgeSummary, StageAction, StageProblem, StageState } from "./types";
+import { checkTyped, describeCheck } from "./typing";
 
 export const SCOUT_SECONDS = 30;
 export const RUBRIC = ["Approach", "Why it is correct", "Time and space", "Edge cases"] as const;
@@ -30,14 +31,26 @@ export function createStages(problem: StageProblem, seed: number): StageState {
     stage: "scout",
     scout: { picks: [], correctAtTick: null, timedOut: false },
     brute: null,
-    build: { index: 0, step: "place", order, progress: problem.components.map(() => ({ placed: 0, mistakes: 0, why: null })) },
+    build: {
+      mode: "parsons",
+      index: 0,
+      step: "place",
+      order,
+      progress: problem.components.map(() => ({ placed: 0, mistakes: 0, why: null, peeked: false, kept: false })),
+      typed: problem.components.map(() => ""),
+      checkNote: null,
+    },
     prove: { step: "complexity", time: null, space: null, derivation: null, text: "", confidence: null, revealed: false, rubric: RUBRIC.map(() => false) },
     followups: [],
     phase: "regulation",
+    judge: null,
   };
 }
 
-/** A component counts as cleanly built when its lines went in without a misplacement and its "why" was right. */
+/**
+ * A component counts as cleanly built when its lines went in without a misplacement (typed: it passed a check with
+ * no failed check or peek before it) and its "why" was right.
+ */
 export function isClean(problem: StageProblem, state: StageState, index: number): boolean {
   const p = state.build.progress[index];
   return p.mistakes === 0 && p.why === problem.components[index].why.answer;
@@ -48,6 +61,40 @@ const none = (state: StageState): StageResult => ({ state, inputs: [] });
 function withProgress(state: StageState, patch: Partial<ComponentProgress>, step = state.build.step): StageState {
   const progress = state.build.progress.map((p, i) => (i === state.build.index ? { ...p, ...patch } : p));
   return { ...state, build: { ...state.build, progress, step } };
+}
+
+function setTyped(state: StageState, text: string): StageState {
+  const typed = state.build.typed.map((t, i) => (i === state.build.index ? text : t));
+  return { ...state, build: { ...state.build, typed } };
+}
+
+function withNote(state: StageState, checkNote: string | null): StageState {
+  return { ...state, build: { ...state.build, checkNote } };
+}
+
+/** Type mode: a passing check completes the component; a failing one counts a mistake and says where it differs. */
+function check(state: StageState, problem: StageProblem): StageResult {
+  const { index, typed } = state.build;
+  const comp = problem.components[index];
+  const result = checkTyped(typed[index], comp.lines);
+  if (result.ok) return none(withNote(withProgress(state, { placed: comp.lines.length }, "why"), null));
+  const p = state.build.progress[index];
+  return none(withNote(withProgress(state, { mistakes: p.mistakes + 1 }), describeCheck(result)));
+}
+
+/** Peek swaps in the reference: the battle goes on, but the component can no longer be clean. */
+function peek(state: StageState, problem: StageProblem): StageResult {
+  const comp = problem.components[state.build.index];
+  const p = state.build.progress[state.build.index];
+  const next = withProgress(setTyped(state, comp.lines.join("\n")), { placed: comp.lines.length, mistakes: p.mistakes + 1, peeked: true }, "why");
+  return none(withNote(next, null));
+}
+
+/** Keep mine is offered only after a failed check: the player bets their version is right and the judge decides. */
+function keepMine(state: StageState, problem: StageProblem): StageResult {
+  if (state.build.checkNote === null) return none(state);
+  const comp = problem.components[state.build.index];
+  return none(withNote(withProgress(state, { placed: comp.lines.length, kept: true }, "why"), null));
 }
 
 function placeLine(state: StageState, problem: StageProblem, line: number): StageResult {
@@ -65,20 +112,41 @@ function answerWhy(state: StageState, problem: StageProblem, option: number): St
   return { state: next, inputs: [{ type: "component", componentId: component.id, correct: isClean(problem, next, state.build.index) }] };
 }
 
-/** Moving past the last component runs the samples: the assembled reference passes all of them. */
+/**
+ * Moving past the last component runs the samples. Parsons can only assemble the reference, which passes all of them;
+ * typed code goes to the real judge first ("judging") and its results arrive with `judged`.
+ */
 function nextComponent(state: StageState, problem: StageProblem): StageResult {
   const index = state.build.index + 1;
-  if (index < problem.components.length) return none({ ...state, build: { ...state.build, index, step: "place" } });
+  if (index < problem.components.length) return none({ ...state, build: { ...state.build, index, step: "place", checkNote: null } });
+  if (state.build.mode === "type") return none({ ...state, build: { ...state.build, step: "judging" } });
   const inputs: BattleInput[] = problem.samples.map((_, i) => ({ type: "sample", index: i, passed: true }));
   return { state: { ...state, stage: "prove" }, inputs };
 }
 
-/** Submitting proves complexity and runs the hidden groups; the edge group passes only if every edge guard was clean. */
+function judged(state: StageState, problem: StageProblem, result: JudgeSummary): StageResult {
+  if (result.samples.length !== problem.samples.length) return none(state);
+  const inputs: BattleInput[] = result.samples.map((passed, i) => ({ type: "sample", index: i, passed }));
+  return { state: { ...state, stage: "prove", judge: result }, inputs };
+}
+
+/** A verdict that lands after overtime or the final whistle records the result and sends the samples, stage unchanged. */
+function judgedLate(state: StageState, problem: StageProblem, result: JudgeSummary): StageResult {
+  if (state.build.step !== "judging" || state.judge !== null) return none(state);
+  const { state: next, inputs } = judged(state, problem, result);
+  return next === state ? none(state) : { state: { ...next, stage: state.stage }, inputs };
+}
+
+/**
+ * Submitting proves complexity and reports the hidden groups. Typed code reports what the judge measured; Parsons
+ * code is the reference, so its edge group passes only if every edge guard was built cleanly.
+ */
 function submitProve(state: StageState, problem: StageProblem): StageResult {
   const { time, space } = problem.complexity;
   const complexityRight = state.prove.time === time.answer && state.prove.space === space.answer;
   const edgeClean = problem.components.every((c, i) => !c.edge || isClean(problem, state, i));
-  const group = (g: HiddenGroup, passed: boolean): BattleInput => ({ type: "hidden", group: g, passed, optimal: true });
+  const judge = state.judge;
+  const group = (g: HiddenGroup, passed: boolean): BattleInput => ({ type: "hidden", group: g, passed: judge ? judge.hidden[g] : passed, optimal: true });
   const inputs: BattleInput[] = [
     { type: "complexity", correct: complexityRight },
     group("basic", true),
@@ -128,8 +196,15 @@ function reduceProve(state: StageState, action: StageAction, problem: StageProbl
 }
 
 function reduceBuild(state: StageState, action: StageAction, problem: StageProblem): StageResult {
-  const step = state.build.step;
-  if (action.type === "placeLine" && step === "place") return placeLine(state, problem, action.line);
+  const { step, mode } = state.build;
+  if (step === "place" && mode === "type") {
+    if (action.type === "typeComponent") return none(setTyped(state, action.text));
+    if (action.type === "checkTyped") return check(state, problem);
+    if (action.type === "peekComponent") return peek(state, problem);
+    if (action.type === "keepMine") return keepMine(state, problem);
+  }
+  if (action.type === "judged" && step === "judging") return judged(state, problem, action.result);
+  if (action.type === "placeLine" && step === "place" && mode === "parsons") return placeLine(state, problem, action.line);
   if (action.type === "answerWhy" && step === "why") return answerWhy(state, problem, action.option);
   if (action.type === "nextComponent" && step === "review") return nextComponent(state, problem);
   return none(state);
@@ -144,6 +219,12 @@ function syncPhase(state: StageState, phase: StageState["phase"]): StageState {
 
 export function reduceStage(state: StageState, action: StageAction, problem: StageProblem): StageResult {
   if (action.type === "phaseChanged") return none(syncPhase(state, action.phase));
+  // The judge can finish after the clock has moved the battle on; its sample results still count.
+  if (action.type === "judged" && state.stage !== "build") return judgedLate(state, problem, action.result);
+  // The input mode is fixed before Build starts, so one component is never half placed and half typed.
+  if (action.type === "setBuildMode") {
+    return state.stage === "scout" || state.stage === "brute" ? none({ ...state, build: { ...state.build, mode: action.mode } }) : none(state);
+  }
   switch (state.stage) {
     case "scout":
       if (action.type === "scoutTimeout") return none({ ...state, stage: "brute", scout: { ...state.scout, timedOut: true } });
