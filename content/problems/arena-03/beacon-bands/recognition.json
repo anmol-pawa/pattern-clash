@@ -1,0 +1,13 @@
+{
+  "cues": [
+    "Only three distinct values, to be grouped in a fixed order",
+    "Rearrange in place, ideally in one pass",
+    "Partition around a middle value: smaller ones to the front, larger ones to the back"
+  ],
+  "misleadingCues": [
+    "The task sounds like sorting, but a general sort ignores that only three values exist and costs n log n",
+    "Two pointers from both ends split a row into two groups; a third group needs a third marker for the middle band"
+  ],
+  "cards": ["two-pointers", "linear-scan"],
+  "threats": ["A 0 that reaches mid only by a swap from the back", "One unread beacon left when mid meets high", "Rows of a single colour", "n = 100,000 in fully reversed order"]
+}

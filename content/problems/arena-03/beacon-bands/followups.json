@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "The ridge upgrades to k colours, numbered 0 to k − 1, with k up to 50. What do you do now?",
+    "changedConstraint": "k colours instead of three",
+    "newApproach": "Count each colour in one pass, then rewrite the row band by band; an in-place partition would need about k markers and O(nk) work, so counting wins at k = 50",
+    "newComplexity": "O(n + k) time, O(k) extra space",
+    "options": [
+      "Count each colour, then rewrite the row band by band",
+      "Add one marker per extra colour; the single pass stays O(n) time and O(1) space for any k",
+      "Fall back to insertion sort, since k is small"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Each beacon is now a record with a colour and a serial number, and beacons of the same colour must keep their original order. Does the three-marker pass still work?",
+    "changedConstraint": "the grouping must be stable",
+    "newApproach": "No: the swaps reorder equal colours. Count the colours, turn the counts into each band's start position, then place every record into an output array in one left-to-right pass (a stable counting sort)",
+    "newComplexity": "O(n) time, O(n) extra space for the output array",
+    "options": [
+      "Use the counts as band start positions and place each record into a new array from left to right",
+      "Keep the three-marker pass; swaps never reorder equal colours",
+      "Run the three-marker pass twice"
+    ],
+    "answer": 0
+  }
+]
