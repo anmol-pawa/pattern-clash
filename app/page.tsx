@@ -1,9 +1,15 @@
 import Link from "next/link";
 import index from "@/content/a2z-index.json";
+import { packageRefs } from "@/lib/content/problems";
+import { arenaView } from "@/lib/curriculum/arena";
 import { summarize, type IndexRow } from "@/lib/curriculum/summary";
 import styles from "./page.module.css";
 
-const summary = summarize(index as IndexRow[]);
+const rows = index as IndexRow[];
+const summary = summarize(rows);
+/** The vertical-slice arena; the trophy road (ROADMAP P2.3) replaces this single list. */
+const OPEN_ARENA = 3;
+const arena = arenaView(rows, packageRefs(), OPEN_ARENA);
 
 export default function TitleScreen() {
   return (
@@ -61,14 +67,34 @@ export default function TitleScreen() {
         </div>
       </dl>
 
-      <div className={styles.actions}>
-        <Link className={styles.play} href="/battle/pair-to-target" aria-describedby="soon">
-          Battle
-        </Link>
-        <p id="soon" className={styles.soon}>
-          Practice battle: Pair to Target. The full arenas open soon.
-        </p>
-      </div>
+      {arena && (
+        <section className={styles.arena} aria-labelledby="arena-title">
+          <div className={styles.arenaHead}>
+            <h2 id="arena-title">
+              Arena {arena.arena} <span>{arena.name}</span>
+            </h2>
+            <p>
+              {arena.battles.length} of {arena.problems} battles open
+            </p>
+          </div>
+          <ol className={styles.battles}>
+            {arena.battles.map((b, i) => (
+              <li key={b.slug}>
+                <Link className={styles.battle} href={`/battle/${b.slug}`}>
+                  <span className={styles.order} aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span className={styles.battleTitle}>{b.title}</span>
+                  <span className={styles.tier} data-tier={b.difficulty}>
+                    {b.difficulty}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.soon}>More arenas open as their battles ship.</p>
+        </section>
+      )}
     </main>
   );
 }

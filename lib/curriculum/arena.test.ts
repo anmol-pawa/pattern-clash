@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import index from "@/content/a2z-index.json";
+import { packageRefs } from "@/lib/content/problems";
+import { arenaView, indexMismatches, type PackageRef } from "./arena";
+import type { IndexRow } from "./summary";
+
+const row = (over: Partial<IndexRow>): IndexRow => ({
+  sheetNo: 1,
+  step: 3,
+  stepTitle: "Arrays",
+  sheetTitle: "t",
+  kind: "problem",
+  arena: 3,
+  slug: null,
+  status: "todo",
+  ...over,
+});
+
+const pkg = (over: Partial<PackageRef>): PackageRef => ({
+  slug: "p",
+  title: "P",
+  arena: 3,
+  difficulty: "easy",
+  sheetRef: { sheetNo: [1] },
+  ...over,
+});
+
+describe("arenaView", () => {
+  it("returns null for an arena the index does not have", () => {
+    expect(arenaView([row({})], [], 9)).toBeNull();
+  });
+
+  it("lists the arena's packages in sheet order and counts only its problem rows", () => {
+    const rows = [row({ sheetNo: 1 }), row({ sheetNo: 2, kind: "lesson" }), row({ sheetNo: 3 }), row({ sheetNo: 4, arena: 4 })];
+    const packages = [
+      pkg({ slug: "late", title: "Late", sheetRef: { sheetNo: [3] } }),
+      pkg({ slug: "early", title: "Early", difficulty: "medium", sheetRef: { sheetNo: [3, 1] } }),
+      pkg({ slug: "elsewhere", arena: 4, sheetRef: { sheetNo: [4] } }),
+    ];
+    expect(arenaView(rows, packages, 3)).toEqual({
+      arena: 3,
+      name: "Arrays",
+      problems: 2,
+      battles: [
+        { slug: "early", title: "Early", difficulty: "medium", sheetNo: 1 },
+        { slug: "late", title: "Late", difficulty: "easy", sheetNo: 3 },
+      ],
+    });
+  });
+
+  it("breaks a sheet-row tie by slug so the order is stable", () => {
+    const packages = [pkg({ slug: "b" }), pkg({ slug: "a" })];
+    expect(arenaView([row({})], packages, 3)?.battles.map((b) => b.slug)).toEqual(["a", "b"]);
+  });
+});
+
+describe("indexMismatches", () => {
+  it("is empty when the claimed rows are shipped with the package slug", () => {
+    expect(indexMismatches([row({ slug: "p", status: "shipped" }), row({ sheetNo: 2 })], [pkg({})])).toEqual([]);
+  });
+
+  it("reports a claimed row that is still todo or names another slug", () => {
+    expect(indexMismatches([row({})], [pkg({})])).toEqual([
+      "row 1 has slug null, expected p",
+      "row 1 (p) is todo, expected shipped",
+    ]);
+  });
+
+  it("reports rows missing from the index, lesson rows and arena mismatches", () => {
+    const rows = [row({ sheetNo: 2, kind: "lesson", arena: 4, slug: "p", status: "shipped" })];
+    expect(indexMismatches(rows, [pkg({ sheetRef: { sheetNo: [1, 2] } })])).toEqual([
+      "p claims row 1, which is not in the index",
+      "p claims row 2, a lesson row",
+      "p is in arena 3 but row 2 is in arena 4",
+    ]);
+  });
+
+  it("reports a row claimed twice", () => {
+    const rows = [row({ slug: "b", status: "shipped" })];
+    expect(indexMismatches(rows, [pkg({ slug: "a" }), pkg({ slug: "b" })])).toContain("row 1 is claimed by both a and b");
+  });
+
+  it("reports a slug or shipped status that no package backs", () => {
+    expect(indexMismatches([row({ slug: "gone", status: "shipped" })], [])).toEqual([
+      "row 1 names gone, but no package with that slug claims it",
+      "row 1 is shipped with no package",
+    ]);
+  });
+
+  it("finds no mismatch between the real index and the shipped packages", () => {
+    expect(indexMismatches(index as IndexRow[], packageRefs())).toEqual([]);
+  });
+
+  it("lists all five arena 3 battles in sheet order", () => {
+    const view = arenaView(index as IndexRow[], packageRefs(), 3);
+    expect(view?.battles.map((b) => [b.sheetNo, b.slug])).toEqual([
+      [39, "highest-reading"],
+      [45, "empty-slots-last"],
+      [53, "pair-to-target"],
+      [54, "beacon-bands"],
+      [56, "richest-run"],
+    ]);
+  });
+});

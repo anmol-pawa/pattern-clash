@@ -18,7 +18,7 @@ test("one problem plays end to end: scout, brute, build, prove, explain, overtim
   const shot = (name: string) => page.screenshot({ path: `test-results/battle-${info.project.name}-${name}.png`, fullPage: false });
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Battle" }).click();
+  await page.locator(`a[href="/battle/${P.slug}"]`).click();
   await stage(page, "scout");
   await page.waitForSelector("[data-ready=true]");
   await expect(page.getByRole("heading", { name: P.title })).toBeVisible();
