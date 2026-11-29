@@ -97,39 +97,119 @@
   color: var(--lime);
 }
 
-.actions {
+.arena {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   max-width: 420px;
 }
 
-.play {
+.arenaHead {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  width: 100%;
-  min-height: 56px;
-  border: 2px solid var(--cyan);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(62, 240, 255, 0.18), rgba(62, 240, 255, 0.04));
-  color: var(--ink);
-  font-size: 1.25rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arenaHead h2 {
+  margin: 0;
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.play:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.arenaHead h2 span {
+  color: var(--cyan);
+}
+
+.arenaHead p {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.battles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.battle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid rgba(62, 240, 255, 0.35);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(62, 240, 255, 0.12), rgba(62, 240, 255, 0.03));
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.battle:hover,
+.battle:focus-visible {
+  border-color: var(--cyan);
+}
+
+.battle:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.battle:active {
+  transform: scale(0.98);
+}
+
+.order {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--magenta);
+  border-radius: 50%;
+  color: var(--magenta);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.battleTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.tier {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--lime);
+}
+
+.tier[data-tier="medium"] {
+  background: #ffc94f;
+}
+
+.tier[data-tier="hard"] {
+  background: var(--magenta);
 }
 
 .soon {
   margin: 0;
+  text-align: center;
   color: var(--ink-dim);
   font-size: 0.9rem;
 }

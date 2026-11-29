@@ -386,8 +386,8 @@
   "sheetTitle": "Largest Element in an Array",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "highest-reading",
+  "status": "shipped"
  },
  {
   "sheetNo": 40,
@@ -446,8 +446,8 @@
   "sheetTitle": "Move Zeros to end",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "empty-slots-last",
+  "status": "shipped"
  },
  {
   "sheetNo": 46,
@@ -526,8 +526,8 @@
   "sheetTitle": "2Sum Problem",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "pair-to-target",
+  "status": "shipped"
  },
  {
   "sheetNo": 54,
@@ -536,8 +536,8 @@
   "sheetTitle": "Sort an array of 0's 1's and 2's",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "beacon-bands",
+  "status": "shipped"
  },
  {
   "sheetNo": 55,
@@ -556,8 +556,8 @@
   "sheetTitle": "Kadane's Algorithm, maximum subarray sum",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "richest-run",
+  "status": "shipped"
  },
  {
   "sheetNo": 57,
