@@ -1,0 +1,13 @@
+{
+  "cues": [
+    "Rearrange in place, keeping the relative order of one kind of element",
+    "Every element is either kept or pushed to one end",
+    "The output is the input filtered, then padded"
+  ],
+  "misleadingCues": [
+    "\"Move to the end\" suggests swapping with the last element, but swapping from the far end breaks the order",
+    "Sorting with a custom rule groups the zeros, but std::sort is not stable and costs n log n"
+  ],
+  "cards": ["two-pointers", "linear-scan"],
+  "threats": ["Every slot empty", "No empty slot at all", "A parcel right after an empty slot", "n = 100,000 with the first half empty"]
+}
