@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PAIR_TO_TARGET as P } from "../lib/stages/demoProblem";
+import { problemOrThrow } from "../lib/content/testing";
+
+const P = problemOrThrow("pair-to-target");
 
 test.describe.configure({ timeout: 360_000 });
 

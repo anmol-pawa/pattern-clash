@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import BattleScreen from "@/components/battle/BattleScreen";
-import { getProblem, problemSlugs } from "@/lib/stages/registry";
+import { getProblem, problemSlugs } from "@/lib/content/problems";
 
 export function generateStaticParams() {
   return problemSlugs().map((slug) => ({ slug }));

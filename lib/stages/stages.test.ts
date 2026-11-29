@@ -7,10 +7,12 @@ import { replay } from "@/lib/battle/sim";
 import type { BattleInput, TimedInput } from "@/lib/battle/types";
 import { judgeProblem, type JudgeDeps } from "@/lib/judge/judge";
 import { assemble, sampleToHarness } from "./assemble";
-import { PAIR_TO_TARGET as P } from "./demoProblem";
+import { problemOrThrow } from "@/lib/content/testing";
 import { createStages, isClean, reduceStage, RUBRIC } from "./machine";
 import { patternName } from "./patterns";
 import type { StageAction, StageState } from "./types";
+
+const P = problemOrThrow("pair-to-target");
 
 /** Apply actions in order, collecting every sim input they emit. */
 function play(actions: StageAction[], start: StageState = createStages(P, 7)): { state: StageState; inputs: BattleInput[] } {
@@ -159,7 +161,7 @@ describe("stage machine", () => {
   });
 });
 
-describe("demo problem content", () => {
+describe("package problem content", () => {
   const dir = mkdtempSync(join(tmpdir(), "pc-stages-"));
   let n = 0;
   const deps: JudgeDeps = {

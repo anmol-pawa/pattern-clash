@@ -6,7 +6,7 @@ import { TICK_HZ } from "@/lib/battle/constants";
 import { createBattle, focusOf, resultOf } from "@/lib/battle/sim";
 import type { BattleState } from "@/lib/battle/types";
 import { createStages, reduceStage, SCOUT_SECONDS } from "@/lib/stages/machine";
-import { battleConfig, hiddenTestsFor, seedWithPattern } from "@/lib/stages/registry";
+import { battleConfig, seedWithPattern } from "@/lib/stages/registry";
 import type { StageAction, StageProblem } from "@/lib/stages/types";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import styles from "./battle.module.css";
@@ -94,8 +94,13 @@ function Battle({ problem, seed, onRestart }: BattleProps) {
     void import("@/lib/stages/battleJudge").then(async ({ judgeBattle, judgeFailure }) => {
       let result;
       try {
-        const client = await import("@/lib/judge/client");
-        result = await judgeBattle(problem, typed, hiddenTestsFor(problem.slug, seed), { compile: (src) => client.compileCpp(src), run: client.runWasm });
+        const [client, { loadHiddenTests }, { TEST_LOADERS }] = await Promise.all([
+          import("@/lib/judge/client"),
+          import("@/lib/content/hiddenTests"),
+          import("@/lib/content/generated/testLoaders"),
+        ]);
+        const hidden = await loadHiddenTests(problem.slug, TEST_LOADERS);
+        result = await judgeBattle(problem, typed, hidden, { compile: (src) => client.compileCpp(src), run: client.runWasm });
       } catch (err: unknown) {
         // A judge that cannot run (worker or toolchain download failed) must not freeze the battle.
         result = judgeFailure(problem, err instanceof Error ? err.message : String(err));
@@ -105,7 +110,7 @@ function Battle({ problem, seed, onRestart }: BattleProps) {
     return () => {
       cancelled = true;
     };
-  }, [isJudging, problem, seed, dispatch]);
+  }, [isJudging, problem, dispatch]);
 
   const props = { problem, stage, sim, dispatch };
   return (

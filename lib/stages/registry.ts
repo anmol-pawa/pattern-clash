@@ -1,26 +1,10 @@
-/** Problems the battle route can serve. P1.4 replaces this with the package loader. */
+/**
+ * Battle setup for a problem. Client-safe: the package lookup lives in `lib/content/problems.ts` (server only), so the
+ * text of every package never reaches the battle bundle.
+ */
 import { createBattle } from "@/lib/battle/sim";
 import type { BattleConfig } from "@/lib/battle/types";
-import { PAIR_TO_TARGET } from "./demoProblem";
-import { pairToTargetHidden, type HiddenTests } from "./demoTests";
 import type { StageProblem } from "./types";
-
-/** Hidden-test generators live beside, not inside, the problem: the problem is passed from a server component. */
-const HIDDEN: Readonly<Record<string, (seed: number) => HiddenTests[]>> = { [PAIR_TO_TARGET.slug]: pairToTargetHidden };
-
-export function hiddenTestsFor(slug: string, seed: number): HiddenTests[] {
-  return Object.hasOwn(HIDDEN, slug) ? HIDDEN[slug](seed) : [];
-}
-
-const PROBLEMS: Readonly<Record<string, StageProblem>> = { [PAIR_TO_TARGET.slug]: PAIR_TO_TARGET };
-
-export function problemSlugs(): string[] {
-  return Object.keys(PROBLEMS);
-}
-
-export function getProblem(slug: string): StageProblem | undefined {
-  return Object.hasOwn(PROBLEMS, slug) ? PROBLEMS[slug] : undefined;
-}
 
 export function battleConfig(problem: StageProblem): BattleConfig {
   return {
