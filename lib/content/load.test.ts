@@ -25,6 +25,7 @@ describe("generated registry", () => {
     expect(problemSlugs()).toContain("pair-to-target");
     expect(getProblem("pair-to-target")?.title).toBe("Pair to Target");
     expect(getProblem("highest-reading")?.pattern).toBe("linear-scan");
+    expect(getProblem("empty-slots-last")?.driver).toMatchObject({ returns: "void", outParam: "slots" });
     expect(getProblem("no-such-problem")).toBeUndefined();
     expect(getProblem("__proto__")).toBeUndefined();
   });

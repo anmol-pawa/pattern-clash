@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "Writes to this shelf are expensive. Can you stay O(n) while dropping the separate zero-filling pass, and write nothing at all when nothing needs to move?",
+    "changedConstraint": "minimise writes to the array, still in O(n) time",
+    "newApproach": "Swap slots[read] with slots[write] whenever slots[read] is a parcel, skipping the swap when read == write; the zeros end up behind the parcels with no fill pass",
+    "newComplexity": "O(n) time, O(1) space, one swap per parcel that actually moves",
+    "options": [
+      "Swap each parcel into the write position, skipping the swap when read equals write",
+      "Sort the shelf so that zeros come last",
+      "Erase each empty slot and append a zero"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Now the empty slots must all come first, with the parcels behind them in their original order. What changes?",
+    "changedConstraint": "zeros to the front instead of the back",
+    "newApproach": "Run the same read/write idea from the right end: land parcels at the back moving leftwards, then fill the front with zeros",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Run the read and write indices from the right end, then fill the front with zeros",
+      "Sort the shelf in ascending order",
+      "Swap each zero with the first slot"
+    ],
+    "answer": 0
+  }
+]

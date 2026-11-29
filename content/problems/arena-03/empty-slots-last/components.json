@@ -1,0 +1,84 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "collect-parcels",
+        "title": "Collect the parcels",
+        "lines": ["vector<int> kept;", "for (const auto& v : slots) {", "    if (v != 0) kept.push_back(v);", "}"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does kept end up in the right order?",
+          "options": [
+            "The loop visits slots left to right and appends each parcel as it meets it",
+            "push_back sorts the vector",
+            "Zeros are appended first"
+          ],
+          "answer": 0
+        },
+        "mistake": "Collecting into a set loses duplicate tags and the original order."
+      },
+      {
+        "id": "pad-and-copy",
+        "title": "Pad with zeros and copy back",
+        "lines": ["kept.resize(slots.size(), 0);", "slots = kept;"],
+        "edge": false,
+        "why": {
+          "prompt": "What does resize(slots.size(), 0) add?",
+          "options": ["One zero for every empty slot that was dropped", "A copy of every parcel", "Nothing; it only reserves memory"],
+          "answer": 0
+        },
+        "mistake": "Forgetting to copy back leaves slots unchanged, because the judge reads slots, not kept."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "write-slot",
+        "title": "Start the landing position",
+        "lines": ["int write = 0;  // the next slot a parcel should land in"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does write start at 0?",
+          "options": ["The first parcel found belongs in the first slot", "Slot 0 is always empty", "It counts the empty slots"],
+          "answer": 0
+        },
+        "mistake": "Starting write at the first empty slot found needs an extra search and fails when there is none."
+      },
+      {
+        "id": "compact",
+        "title": "Land each parcel in order",
+        "lines": [
+          "for (int read = 0; read < (int)slots.size(); ++read) {",
+          "    if (slots[read] != 0) slots[write++] = slots[read];",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is it safe to overwrite slots[write]?",
+          "options": [
+            "write never passes read, so that slot was already read",
+            "slots[write] is always 0",
+            "The copy is undone later"
+          ],
+          "answer": 0
+        },
+        "mistake": "Swapping with a parcel taken from the far end moves the zeros but scrambles the parcels' order."
+      },
+      {
+        "id": "fill-tail",
+        "title": "Clear the tail",
+        "lines": ["while (write < (int)slots.size()) slots[write++] = 0;"],
+        "edge": true,
+        "why": {
+          "prompt": "Why is the fill needed after the loop?",
+          "options": [
+            "Positions from write onward still hold stale tags that were copied forward",
+            "The loop wrote zeros in the wrong places",
+            "It sorts the empty slots"
+          ],
+          "answer": 0
+        },
+        "mistake": "Without the fill, [0, 1] becomes [1, 1]: the stale copy of a parcel stays at the back."
+      }
+    ]
+  }
+}
