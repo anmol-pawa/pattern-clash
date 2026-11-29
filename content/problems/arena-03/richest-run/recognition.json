@@ -1,0 +1,13 @@
+{
+  "cues": [
+    "The answer is the best total over a contiguous stretch, not over any chosen set",
+    "Values can be negative, so a longer stretch is not always better",
+    "Only the best total is asked for; at each position the question is whether the stretch ending here should go on"
+  ],
+  "misleadingCues": [
+    "\"Contiguous\" suggests a sliding window, but with negative values there is no rule for when to shrink the left edge",
+    "Prefix totals give any stretch's sum in O(1), but checking every pair of ends is still O(n²) unless you track the smallest prefix"
+  ],
+  "cards": ["kadane", "prefix-sum"],
+  "threats": ["Every day a loss", "A small dip between two big gains", "Totals past 2³¹", "n = 100,000"]
+}

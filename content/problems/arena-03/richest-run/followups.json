@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "Now also report the first and last day of the richest run. What changes?",
+    "changedConstraint": "return the run's boundaries, not just its total",
+    "newApproach": "Remember the day the current run started; whenever best improves, save that start and today as the answer's boundaries",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Remember where the current run started and save it with today whenever best improves",
+      "Run the scan twice, once from each end",
+      "Store every run total in an array and search it afterwards"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The ledger is a circle: the last day is followed by the first, and a run may wrap around. What changes?",
+    "changedConstraint": "runs may wrap from the end back to the start",
+    "newApproach": "A wrapping run is the whole total minus the poorest non-wrapping run, so run the same scan for the minimum too and take the better of the two; if every day is a loss, keep the plain answer",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Also find the poorest run; the best wrapping run is the total minus it, with care when every day is a loss",
+      "Concatenate the ledger with itself and run the same scan unchanged",
+      "Try the scan from every starting day"
+    ],
+    "answer": 0
+  }
+]

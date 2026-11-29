@@ -19,4 +19,8 @@ export const TEST_LOADERS: Readonly<Record<string, TestLoader>> = {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-03/pair-to-target/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-03/pair-to-target/gen")]);
     return { tests: tests.default, generator: gen.generator };
   },
+  "richest-run": async () => {
+    const [tests, gen] = await Promise.all([import("@/content/problems/arena-03/richest-run/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-03/richest-run/gen")]);
+    return { tests: tests.default, generator: gen.generator };
+  },
 };

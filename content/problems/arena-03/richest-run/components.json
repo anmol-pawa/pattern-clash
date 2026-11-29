@@ -1,0 +1,106 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "every-start",
+        "title": "Try every first day",
+        "lines": [
+          "const int n = (int)ledger.size();",
+          "long long best = ledger[0];",
+          "for (int i = 0; i < n; ++i) {",
+          "    long long sum = 0;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does sum go back to 0 for each first day i?",
+          "options": [
+            "Each i starts a new run, so no day before i may count towards it",
+            "0 is the smallest possible total",
+            "It stops the inner loop from running"
+          ],
+          "answer": 0
+        },
+        "mistake": "Declaring sum once outside the loop carries one start's total into the next start."
+      },
+      {
+        "id": "extend-end",
+        "title": "Extend the last day one step at a time",
+        "lines": [
+          "    for (int j = i; j < n; ++j) {",
+          "        sum += ledger[j];",
+          "        best = max(best, sum);",
+          "    }",
+          "}",
+          "return best;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is best updated inside the inner loop and not after it?",
+          "options": [
+            "Every end day j gives a different run, and any of them can be the richest",
+            "Updating inside is faster",
+            "best must be reset for each i"
+          ],
+          "answer": 0
+        },
+        "mistake": "Updating best only after the inner loop checks just the runs that end on the last day."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "seed-best",
+        "title": "Seed from a real day, in 64 bits",
+        "lines": [
+          "long long best = ledger[0];  // a real one-day total, never a made-up 0",
+          "long long run = 0;           // best total of a run ending at the current day"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why start best at ledger[0], and why long long?",
+          "options": [
+            "Every day may be a loss, so 0 may be no run's total; and 10⁵ days of 10⁹ reach 10¹⁴, far past 32 bits",
+            "ledger[0] is always part of the richest run",
+            "long long makes the loop faster"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting best at 0 reports 0 for an all-loss ledger; int totals overflow once a run passes about 2.1 × 10⁹."
+      },
+      {
+        "id": "carry-or-restart",
+        "title": "Carry the run on, or restart today",
+        "lines": [
+          "for (const auto& day : ledger) {",
+          "    run = max(run + day, (long long)day);  // carry on, or start fresh today"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "When is starting fresh today better than carrying the run on?",
+          "options": [
+            "Exactly when the run so far has a negative total: it can only drag today down",
+            "Whenever today is a loss",
+            "Whenever today is larger than yesterday"
+          ],
+          "answer": 0
+        },
+        "mistake": "Restarting on every losing day splits [5, −1, 5] into two runs of 5 and misses the 9."
+      },
+      {
+        "id": "record-best",
+        "title": "Record the best run so far",
+        "lines": ["    best = max(best, run);", "}", "return best;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why compare best with run on every day, not only at the end?",
+          "options": [
+            "The richest run can end on any day, and run only remembers the run ending today",
+            "run is always largest on the last day",
+            "best and run are always equal"
+          ],
+          "answer": 0
+        },
+        "mistake": "Returning run at the end gives the best run that ends on the last day, not the best run overall."
+      }
+    ]
+  }
+}
