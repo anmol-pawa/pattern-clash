@@ -1,0 +1,103 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "count-colours",
+        "title": "Count each colour",
+        "lines": ["int count[3] = {0, 0, 0};", "for (const auto& b : beacons) ++count[b];"],
+        "edge": false,
+        "why": {
+          "prompt": "Why is an array of size 3 enough?",
+          "options": ["Every beacon is 0, 1 or 2, so each value is a valid index", "The row never holds more than 3 beacons", "It only counts the beacons that move"],
+          "answer": 0
+        },
+        "mistake": "Counting into a map works too but spends hashing on what is a fixed, tiny key range."
+      },
+      {
+        "id": "rewrite-bands",
+        "title": "Rewrite the row band by band",
+        "lines": [
+          "int at = 0;",
+          "for (int c = 0; c < 3; ++c) {",
+          "    for (int k = 0; k < count[c]; ++k) beacons[at++] = c;",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is the row correct after the rewrite?",
+          "options": [
+            "It writes count[0] zeros, then count[1] ones, then count[2] twos, which is exactly the grouped row",
+            "It swaps each beacon into place",
+            "It only rewrites the beacons that were out of place"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing into a fresh vector and forgetting to copy it back leaves beacons unchanged, because the judge reads beacons."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "three-markers",
+        "title": "Set up the three markers",
+        "lines": [
+          "// [0, low) holds 0s, [low, mid) 1s, [mid, high] is unread, (high, n) holds 2s",
+          "int low = 0, mid = 0, high = (int)beacons.size() - 1;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does high start at the last index rather than past it?",
+          "options": [
+            "high marks the last unread beacon, and at the start every beacon is unread",
+            "The last beacon is always a 2",
+            "It keeps the loop from running at all on one beacon"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting high at n makes the unread window one too wide, so the loop reads past the end of the row."
+      },
+      {
+        "id": "sweep-front",
+        "title": "Sweep: send 0s forward, pass over 1s",
+        "lines": [
+          "while (mid <= high) {",
+          "    if (beacons[mid] == 0) {",
+          "        swap(beacons[low++], beacons[mid++]);",
+          "    } else if (beacons[mid] == 1) {",
+          "        ++mid;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "After swapping a 0 into low, why may mid move on as well?",
+          "options": [
+            "The value that came back from low was already read: it is a 1, or the very same 0 when low == mid",
+            "beacons[mid] is now always 0",
+            "mid must always move forward on every step"
+          ],
+          "answer": 0
+        },
+        "mistake": "Looping while mid < high stops with one unread beacon left, so [1, 0] is never fixed."
+      },
+      {
+        "id": "back-band",
+        "title": "Send 2s to the back, and read what comes in",
+        "lines": [
+          "    } else {",
+          "        swap(beacons[mid], beacons[high--]);  // mid stays: the value swapped in is unread",
+          "    }",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does mid stay put after this swap?",
+          "options": [
+            "The beacon swapped in from high has not been read yet, so it still needs classifying",
+            "beacons[mid] is now always a 1",
+            "The 2 just moved to high still has to be read"
+          ],
+          "answer": 0
+        },
+        "mistake": "Advancing mid here skips the swapped-in beacon: [1, 2, 0] ends as [1, 0, 2]."
+      }
+    ]
+  }
+}
