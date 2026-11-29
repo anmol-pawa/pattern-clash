@@ -1,0 +1,13 @@
+{
+  "cues": [
+    "One value summarises the whole array",
+    "Order, pairs and windows do not matter: each reading is judged on its own",
+    "Any reading could be the answer, including the first and the last"
+  ],
+  "misleadingCues": [
+    "\"Highest\" suggests a heap, but a heap serves the top k of many; for k = 1 one variable is enough",
+    "Sorting answers it, but spends n log n work on a question one pass settles"
+  ],
+  "cards": ["linear-scan", "heap-top-k"],
+  "threats": ["Every reading negative", "A single reading", "The highest reading in the last position", "n = 100,000 on a rising log"]
+}

@@ -1,0 +1,80 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "copy-sort",
+        "title": "Sort a copy",
+        "lines": ["vector<int> sorted = readings;", "sort(sorted.begin(), sorted.end());"],
+        "edge": false,
+        "why": {
+          "prompt": "Why sort a copy instead of readings itself?",
+          "options": [
+            "The caller's array should not change as a side effect of a question",
+            "Sorting a copy is faster",
+            "sort cannot take a reference"
+          ],
+          "answer": 0
+        },
+        "mistake": "Sorting the input in place changes data the caller still owns."
+      },
+      {
+        "id": "take-last",
+        "title": "Take the last value",
+        "lines": ["return sorted.back();"],
+        "edge": false,
+        "why": {
+          "prompt": "Why is back() the answer?",
+          "options": ["Ascending order puts the largest value last", "back() returns the first element", "It is the median"],
+          "answer": 0
+        },
+        "mistake": "front() is the smallest value after an ascending sort."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "seed-from-first",
+        "title": "Seed from a real reading",
+        "lines": ["int best = readings[0];  // a logged value, never a made-up 0"],
+        "edge": true,
+        "why": {
+          "prompt": "Why start best at readings[0] rather than at 0?",
+          "options": [
+            "Every reading may be negative, and 0 might never appear in the log",
+            "Loading 0 is slower",
+            "readings[0] is always the largest"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting at 0 reports 0 for an all-negative log, a value that was never recorded."
+      },
+      {
+        "id": "scan-rest",
+        "title": "Scan to the very end",
+        "lines": [
+          "for (int i = 1; i < (int)readings.size(); ++i) {",
+          "    if (readings[i] > best) best = readings[i];",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is the bound i < readings.size() and not i < readings.size() − 1?",
+          "options": ["The last reading can be the largest", "readings.size() − 1 is not a valid bound in C++", "It makes no difference"],
+          "answer": 0
+        },
+        "mistake": "Stopping one position early misses a highest reading that sits at the end."
+      },
+      {
+        "id": "return-best",
+        "title": "Report the best",
+        "lines": ["return best;"],
+        "edge": false,
+        "why": {
+          "prompt": "What does best hold when the loop ends?",
+          "options": ["The largest of all n readings", "The last reading", "The number of readings"],
+          "answer": 0
+        },
+        "mistake": "Returning readings.back() reports the last reading, not the highest one."
+      }
+    ]
+  }
+}

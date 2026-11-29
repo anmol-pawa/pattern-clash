@@ -1,5 +1,6 @@
 /** Display names for pattern cards (GDD §2). Card ids are stable keys; names are what the player reads. */
 export const PATTERN_NAMES: Record<string, string> = {
+  "linear-scan": "Linear Scan",
   "two-pointers": "Two Pointers",
   "sliding-window": "Sliding Window",
   "prefix-sum": "Prefix Sum",

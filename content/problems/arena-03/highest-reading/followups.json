@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "Now report the second highest distinct reading, or say there is none when every reading is equal. What changes?",
+    "changedConstraint": "second largest distinct value instead of the largest",
+    "newApproach": "Keep two values in one pass, the highest and the best value strictly below it, and shift the old highest down when a new one arrives",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Keep the highest and the best value strictly below it in one pass, shifting the old highest down when a new one arrives",
+      "Sort and take the element just before the last",
+      "Run the same scan again, skipping index 0"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Readings now arrive one at a time, and after each one you must report the highest so far. What changes?",
+    "changedConstraint": "streaming input, an answer after every reading",
+    "newApproach": "Keep the running maximum and update it with each arrival; no earlier reading needs storing",
+    "newComplexity": "O(1) per reading, O(1) space",
+    "options": [
+      "Keep the running maximum and update it with each arrival",
+      "Re-scan everything seen so far after each arrival",
+      "Keep a sorted array and insert each reading into place"
+    ],
+    "answer": 0
+  }
+]

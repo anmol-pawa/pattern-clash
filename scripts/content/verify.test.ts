@@ -74,6 +74,20 @@ describe("verifyPackage", () => {
     expect(failed(r)).toEqual(["tests.json is up to date with gen.ts and the reference"]);
   });
 
+  it("fails when a generated input breaks the stated constraints", async () => {
+    // Tighten the stated minimum to 3: the two-element basic and edge cases now break it.
+    const dir = brokenCopy("constraints-broken", (d) => edit(d, "gen.ts", (s) => s.replace("{ min: 2, max: 100_000 }", "{ min: 3, max: 100_000 }")));
+    const r = await verifyPackage(dir);
+    expect(failed(r)).toEqual(["every generated input meets the constraints"]);
+    expect(r.checks.find((c) => !c.ok)?.detail).toMatch(/^basic #1: nums has 2 values/);
+  });
+
+  it("fails when a threat's counter names no component or test group", async () => {
+    const dir = brokenCopy("threat-orphan", (d) => edit(d, "meta.ts", (s) => s.replace('counter: "check-before-insert"', 'counter: "check-first"')));
+    const r = await verifyPackage(dir);
+    expect(failed(r)).toEqual(["every threat is countered by an optimal component or a test group"]);
+  });
+
   it("fails when a required file is missing", async () => {
     const dir = brokenCopy("missing-hints", (d) => rmSync(join(d, "hints.md")));
     const r = await verifyPackage(dir);

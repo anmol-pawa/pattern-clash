@@ -97,6 +97,27 @@ test("one problem plays end to end: scout, brute, build, prove, explain, overtim
   expect(errors).toEqual([]);
 });
 
+for (const slug of ["highest-reading"]) {
+  test(`the ${slug} package opens in Scout with its statement and a full hand`, async ({ page }, info) => {
+    const Q = problemOrThrow(slug);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error" && !/_vercel|Failed to load resource/.test(m.text())) errors.push(m.text());
+    });
+    await page.goto(`/battle/${slug}`);
+    await stage(page, "scout");
+    await page.waitForSelector("[data-ready=true]");
+    await expect(page.getByRole("heading", { name: Q.title })).toBeVisible();
+    await expect(page.getByText(Q.constraints[0])).toBeVisible();
+    await expect(page.getByRole("button", { name: /, costs \d/ })).toHaveCount(4);
+    await page.screenshot({ path: `test-results/battle-${info.project.name}-${slug}-scout.png`, fullPage: false });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("an unknown battle slug shows the not-found page", async ({ page }) => {
   // With Cache Components the shell may already be streaming (200) when notFound() runs, so check what renders.
   await page.goto("/battle/no-such-problem");

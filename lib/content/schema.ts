@@ -127,6 +127,12 @@ export interface PackageGenerator {
   generate(seed: number): Record<PackageGroup, string[]>;
   /** Small random inputs for reference-vs-brute stress testing. */
   stress(seed: number, count: number): string[];
+  /**
+   * Checks one harness input against the stated constraints (sizes, value ranges, promises such as "exactly one
+   * answer"). Returns null when it holds, or what is wrong. `content:verify` runs it on every generated input, so a
+   * generator regression cannot slip an input past the statement unseen.
+   */
+  validate(input: string): string | null;
 }
 
 /** Files every package must have (wrong/*.cpp is checked separately). */
