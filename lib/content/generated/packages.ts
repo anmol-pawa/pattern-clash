@@ -13,6 +13,9 @@ import followups2 from "@/content/problems/arena-03/highest-reading/followups.js
 import { meta as meta3 } from "@/content/problems/arena-03/pair-to-target/meta";
 import components3 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
 import followups3 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
+import { meta as meta4 } from "@/content/problems/arena-03/richest-run/meta";
+import components4 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
+import followups4 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -46,5 +49,13 @@ export const PACKAGES: readonly RawPackage[] = [
     followups: followups3,
     problemMd: "# Pair to Target\n\nYou are given an integer array `nums` and an integer `target`. Exactly two different positions hold values that add up to `target`. Return those two positions, smaller index first.\n\nPositions start at 0. The same position may not be used twice, but two different positions may hold equal values.\n",
     explainMd: "I scan the array once. For each value, the partner it needs is target minus that value, so instead of searching for it I look it up. I keep a hash map from values I have already passed to their positions. If the partner is in the map, its position and the current one are the answer, and the stored position is always the smaller. Otherwise I record the current value and move on. I check before I insert, so an element never pairs with itself, while two equal values at different positions still match. Each step is one average constant-time lookup plus one insert, so the time is O(n), and the map holds at most n entries, so the space is O(n).\n",
+  },
+  {
+    dir: "arena-03/richest-run",
+    meta: meta4,
+    components: components4,
+    followups: followups4,
+    problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
+    explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
   },
 ];

@@ -27,6 +27,8 @@ describe("generated registry", () => {
     expect(getProblem("highest-reading")?.pattern).toBe("linear-scan");
     expect(getProblem("empty-slots-last")?.driver).toMatchObject({ returns: "void", outParam: "slots" });
     expect(getProblem("beacon-bands")?.driver).toMatchObject({ returns: "void", outParam: "beacons" });
+    expect(getProblem("richest-run")?.driver).toMatchObject({ returns: "long long" });
+    expect(getProblem("richest-run")?.pattern).toBe("kadane");
     expect(getProblem("no-such-problem")).toBeUndefined();
     expect(getProblem("__proto__")).toBeUndefined();
   });
