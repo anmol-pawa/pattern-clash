@@ -43,6 +43,18 @@ describe("verifyPackage", () => {
     expect(failed(r)).toEqual(["wrong/insert-first.cpp is rejected with WA"]);
   });
 
+  it("fails when a solution declared TLE is fast, or is wrong rather than slow", async () => {
+    const fast = brokenCopy("tle-fast", (d) => cpSync(join(d, "solution.cpp"), join(d, "wrong", "all-pairs.cpp")));
+    expect(failed(await verifyPackage(fast))).toEqual(["wrong/all-pairs.cpp is rejected with TLE"]);
+    const wrongNotSlow = brokenCopy("tle-is-wa", (d) => cpSync(join(d, "wrong", "insert-first.cpp"), join(d, "wrong", "all-pairs.cpp")));
+    expect(failed(await verifyPackage(wrongNotSlow))).toEqual(["wrong/all-pairs.cpp is rejected with TLE"]);
+  });
+
+  it("fails when tests.json carries keys the generator did not write", async () => {
+    const dir = brokenCopy("tests-junk", (d) => edit(d, "tests.json", (s) => s.replace('"seed":', '"note": "hand-edited",\n "seed":')));
+    expect(failed(await verifyPackage(dir))).toEqual(["tests.json is up to date with gen.ts and the reference"]);
+  });
+
   it("fails when the optimal components do not assemble into a passing solution", async () => {
     const dir = brokenCopy("components-wrong", (d) =>
       edit(d, "components.json", (s) => {

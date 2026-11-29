@@ -88,16 +88,23 @@ async function buildNative(source: string): Promise<NativeBuild> {
   const exe = `${base}${ext}`;
   if (existsSync(exe)) return { ok: true, bin: exe, diagnostics: "" };
   // Build under a unique name and rename, so another process never runs a half-written binary from the cache.
+  // The source is pid-unique too: another process may be compiling the same hash right now.
   const tmp = `${base}.${process.pid}.tmp${ext}`;
-  writeFileSync(`${base}.cpp`, source);
+  const src = `${base}.${process.pid}.cpp`;
+  writeFileSync(src, source);
   try {
-    await execFileP("g++", ["-std=c++20", "-O2", "-fno-exceptions", `${base}.cpp`, "-o", tmp], { maxBuffer: 1 << 24 });
-    renameSync(tmp, exe);
-    return { ok: true, bin: exe, diagnostics: "" };
+    await execFileP("g++", ["-std=c++20", "-O2", "-fno-exceptions", src, "-o", tmp], { maxBuffer: 1 << 24 });
   } catch (e: unknown) {
     const err = e as { stderr?: string; message?: string };
     return { ok: false, diagnostics: err.stderr ?? err.message ?? "g++ failed" };
   }
+  try {
+    renameSync(tmp, exe);
+  } catch {
+    // Another process won the race (Windows refuses to replace a running exe); its identical binary is in place.
+    if (!existsSync(exe)) return { ok: true, bin: tmp, diagnostics: "" };
+  }
+  return { ok: true, bin: exe, diagnostics: "" };
 }
 
 function runNative(bin: string, stdin: string, timeoutMs: number): Promise<RunResult> {
@@ -201,10 +208,32 @@ async function importExport<T>(file: string, name: string): Promise<T | undefine
   return mod[name] as T | undefined;
 }
 
-function judgeAllGroups(driver: FunctionSpec, code: string, tests: FullTests, timeLimitMs: number): Promise<[string, JudgeResult][]> {
-  return Promise.all(
-    PACKAGE_GROUPS.map(async (g): Promise<[string, JudgeResult]> => [g, await judgeProblem(driver, code, tests.groups[g], { timeLimitMs }, nativeDeps)]),
-  );
+/**
+ * Judges groups one after another (parallel runs on a loaded machine produce false TLEs). The perf group runs one
+ * process per test: a batch's wall time is averaged over its tests, which would let one slow test hide behind a fast one.
+ */
+async function judgeAllGroups(
+  driver: FunctionSpec,
+  code: string,
+  tests: FullTests,
+  timeLimitMs: number,
+  groups: readonly PackageGroup[] = PACKAGE_GROUPS,
+): Promise<[PackageGroup, JudgeResult][]> {
+  const out: [PackageGroup, JudgeResult][] = [];
+  for (const g of groups) {
+    if (g !== "perf") {
+      out.push([g, await judgeProblem(driver, code, tests.groups[g], { timeLimitMs }, nativeDeps)]);
+      continue;
+    }
+    let result: JudgeResult | undefined;
+    for (const t of tests.groups[g]) {
+      const r = await judgeProblem(driver, code, [t], { timeLimitMs }, nativeDeps);
+      if (r.verdict !== "AC" || !result) result = r;
+      if (r.verdict !== "AC") break;
+    }
+    out.push([g, result ?? (await judgeProblem(driver, code, [], { timeLimitMs }, nativeDeps))]);
+  }
+  return out;
 }
 
 /** Tests with every input present, as gen.ts produced them. */
@@ -310,7 +339,8 @@ export async function verifyPackage(dirIn: string, opts: VerifyOptions = {}): Pr
   } else {
     const onDisk = parseJson(dir, "tests.json", testsSchema);
     checks.push(onDisk.check);
-    const same = onDisk.value !== undefined && JSON.stringify(onDisk.value) === JSON.stringify(stored);
+    // Raw text, not the parsed value: zod strips unknown keys, which would hide junk in the file.
+    const same = onDisk.value !== undefined && readFileSync(testsPath, "utf8").replace(/\r\n/g, "\n") === freshText;
     checks.push({ name: "tests.json is up to date with gen.ts and the reference", ok: same, detail: same ? undefined : "run npm run content:tests" });
   }
 
@@ -333,15 +363,17 @@ export async function verifyPackage(dirIn: string, opts: VerifyOptions = {}): Pr
   checks.push({ name: "reference passes every group in the time limit", ok: ref.every(([, r]) => r.verdict === "AC"), detail: describeGroups(ref) });
 
   if (components.value) {
-    const optimal = assembleLines(driver, components.value.tiers.optimal.flatMap((c) => c.lines));
-    const asm = await judgeAllGroups(driver, optimal, fresh, timeMs);
-    checks.push({ name: "optimal components assemble and pass every group", ok: asm.every(([, r]) => r.verdict === "AC"), detail: describeGroups(asm) });
-    const bruteTier = components.value.tiers.brute;
-    if (bruteTier) {
-      const code = assembleLines(driver, bruteTier.flatMap((c) => c.lines));
-      const small = await judgeAllGroups(driver, code, { ...fresh, groups: { ...fresh.groups, perf: fresh.groups.basic } }, timeMs);
-      const firstThree = small.slice(0, 3);
-      checks.push({ name: "brute components assemble and pass basic/edge/random", ok: firstThree.every(([, r]) => r.verdict === "AC"), detail: describeGroups(firstThree) });
+    // The optimal tier must pass everything; slower tiers (brute, better) only the groups that do not test growth.
+    for (const name of ["optimal", "better", "brute"] as const) {
+      const tierCards = components.value.tiers[name];
+      if (!tierCards) continue;
+      const groupsFor: readonly PackageGroup[] = name === "optimal" ? PACKAGE_GROUPS : ["basic", "edge", "random"];
+      const rs = await judgeAllGroups(driver, assembleLines(driver, tierCards.flatMap((c) => c.lines)), fresh, timeMs, groupsFor);
+      checks.push({
+        name: `${name} components assemble and pass ${name === "optimal" ? "every group" : "basic/edge/random"}`,
+        ok: rs.every(([, r]) => r.verdict === "AC"),
+        detail: describeGroups(rs),
+      });
     }
   }
 
@@ -349,7 +381,12 @@ export async function verifyPackage(dirIn: string, opts: VerifyOptions = {}): Pr
     const want = meta.wrong[file];
     const rs = await judgeAllGroups(driver, readFileSync(join(wrongDir, file), "utf8"), fresh, timeMs);
     const rejected = rs.some(([, r]) => r.verdict !== "AC");
-    const matched = want !== undefined && rs.some(([, r]) => r.verdict === want);
+    // A TLE solution must be correct and only too slow: AC on the small groups, TLE on perf. A machine that is merely
+    // busy cannot then make a WA-on-edge solution look like a growth bug.
+    const matched =
+      want === "TLE"
+        ? rs.every(([g, r]) => r.verdict === (g === "perf" ? "TLE" : "AC"))
+        : want !== undefined && rs.some(([, r]) => r.verdict === want);
     checks.push({ name: `wrong/${file} is rejected with ${want ?? "?"}`, ok: rejected && matched, detail: describeGroups(rs) });
   }
 
