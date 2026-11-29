@@ -7,7 +7,7 @@ import { judgeProblem, type JudgeDeps, type JudgeResult } from "@/lib/judge/judg
 import type { TestCase } from "@/lib/judge/verdict";
 import type { HiddenGroup } from "@/lib/battle/types";
 import { assemble, sampleToHarness } from "./assemble";
-import { HIDDEN_GROUPS, type HiddenTests } from "./demoTests";
+import { HIDDEN_GROUPS, type HiddenTests } from "@/lib/content/hiddenTests";
 import type { JudgeSummary, StageProblem } from "./types";
 
 export const TIME_LIMIT_MS = 2000;

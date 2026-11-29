@@ -1,4 +1,4 @@
-/** Battle-stage types (GDD §4). A provisional problem shape: P1.4 replaces it with the full package format (GDD §6). */
+/** Battle-stage types (GDD §4). `StageProblem` is what `lib/content/load.ts` builds from a package (GDD §6). */
 import type { CardDef, HiddenGroup, Phase, Threat } from "@/lib/battle/types";
 import type { FunctionSpec } from "@/lib/judge/harness/driver";
 
@@ -32,7 +32,8 @@ export interface Followup extends Choice {
 export interface StageProblem {
   slug: string;
   title: string;
-  statement: string;
+  /** problem.md paragraphs; `code` spans are marked with backticks. */
+  statement: readonly string[];
   constraints: readonly string[];
   samples: readonly Sample[];
   /** The LeetCode-style signature the judge harness wraps (lib/judge/harness/driver.ts). */

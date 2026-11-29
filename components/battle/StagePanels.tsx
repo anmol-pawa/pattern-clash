@@ -38,11 +38,20 @@ type PanelProps = {
 
 const CONFIDENCE = ["Guessing", "Unsure", "Fairly sure", "Certain"] as const;
 
+/** Renders `code` spans from a problem.md paragraph; everything else stays plain text (no HTML from content). */
+function InlineCode({ text }: { text: string }) {
+  return text.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
+}
+
 function Statement({ problem }: { problem: StageProblem }) {
   return (
     <section aria-label="Problem">
       <h2 className={styles.problemTitle}>{problem.title}</h2>
-      <p className={styles.text}>{problem.statement}</p>
+      {problem.statement.map((para, i) => (
+        <p key={i} className={styles.text}>
+          <InlineCode text={para} />
+        </p>
+      ))}
       <ul className={styles.constraints}>
         {problem.constraints.map((c) => (
           <li key={c}>{c}</li>

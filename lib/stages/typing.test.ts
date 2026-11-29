@@ -2,16 +2,17 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { BattleInput } from "@/lib/battle/types";
 import type { JudgeDeps } from "@/lib/judge/judge";
 import { judgeBattle, judgeFailure, memoCompile } from "./battleJudge";
-import { PAIR_TO_TARGET as P } from "./demoProblem";
-import { EDGE_SHAPES, pairToTargetHidden, pairToTargetReference } from "./demoTests";
+import type { HiddenTests } from "@/lib/content/hiddenTests";
+import { packageHiddenTests, problemOrThrow } from "@/lib/content/testing";
 import { createStages, isClean, reduceStage } from "./machine";
 import { checkTyped, describeCheck, tokenize } from "./typing";
 import type { JudgeSummary, StageAction, StageState } from "./types";
 
+const P = problemOrThrow("pair-to-target");
 const ref = (i: number) => P.components[i].lines.join("\n");
 
 describe("tokenize and checkTyped", () => {
@@ -117,33 +118,6 @@ describe("type mode in the stage machine", () => {
   });
 });
 
-describe("hidden tests", () => {
-  const LIMIT = 1e9;
-  it("are deterministic, inside the constraints, and have exactly one pair", () => {
-    expect(pairToTargetHidden(5)).toEqual(pairToTargetHidden(5));
-    expect(pairToTargetHidden(5)).not.toEqual(pairToTargetHidden(6));
-    for (const { group, tests } of pairToTargetHidden(9)) {
-      expect(tests.length).toBeGreaterThan(0);
-      for (const t of tests) {
-        const [arr, tgt] = t.input.split("\n");
-        const nums = JSON.parse(arr) as number[];
-        const target = Number(tgt);
-        expect(nums.length).toBeGreaterThanOrEqual(2);
-        expect(nums.length).toBeLessThanOrEqual(100_000);
-        expect(Math.abs(target)).toBeLessThanOrEqual(LIMIT);
-        expect(nums.every((v) => Number.isInteger(v) && Math.abs(v) <= LIMIT)).toBe(true);
-        if (group !== "perf") {
-          let pairs = 0;
-          for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) if (nums[i] + nums[j] === target) pairs++;
-          expect(pairs).toBe(1);
-        }
-        expect(t.expected).toBe(JSON.stringify(pairToTargetReference(nums, target)));
-      }
-    }
-    expect(EDGE_SHAPES.every((s) => Math.abs(s.target) <= LIMIT)).toBe(true);
-  });
-});
-
 describe("judgeBattle with native g++", () => {
   const dir = mkdtempSync(join(tmpdir(), "pc-typing-"));
   let n = 0;
@@ -165,7 +139,10 @@ describe("judgeBattle with native g++", () => {
       return { status, exitCode: r.status ?? -1, stdout, stderr: r.stderr ?? "", wallMs: 1, detail: "", memPages: 0 };
     },
   };
-  const hidden = pairToTargetHidden(42);
+  let hidden: HiddenTests[] = [];
+  beforeAll(async () => {
+    hidden = await packageHiddenTests("pair-to-target");
+  });
   const bodies = P.components.map((_, i) => ref(i));
 
   it("the reference passes every sample and hidden group, compiling once", async () => {

@@ -20,7 +20,8 @@
     "e2e": "playwright test",
     "icons": "node scripts/gen-icons.mjs",
     "content:verify": "vitest run --config vitest.content.config.ts",
-    "content:tests": "vitest run --config vitest.content.config.ts --mode write"
+    "content:tests": "vitest run --config vitest.content.config.ts --mode write",
+    "content:registry": "node scripts/content/registry.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
