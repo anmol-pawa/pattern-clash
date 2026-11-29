@@ -7,6 +7,7 @@
  */
 import { nextRandom } from "@/lib/battle/rng";
 import type { PackageGenerator, PackageGroup } from "@/lib/content/schema";
+import { checkInput, inputLines, intArrayIn, intIn } from "@/lib/content/validate";
 
 const LIMIT = 1_000_000_000;
 
@@ -93,7 +94,25 @@ export function cases(seed: number): Record<PackageGroup, PairCase[]> {
   };
 }
 
+/** The stated constraints, including the promise that exactly one pair of positions reaches target. */
+export function validate(input: string): string | null {
+  return checkInput(() => {
+    const [numsLine, targetLine] = inputLines(input, 2);
+    const nums = intArrayIn(numsLine, { min: 2, max: 100_000 }, { lo: -LIMIT, hi: LIMIT }, "nums");
+    const target = intIn(targetLine, -LIMIT, LIMIT, "target");
+    // Pairs i < j with nums[i] + nums[j] = target, counted by how many earlier positions hold each value.
+    const before = new Map<number, number>();
+    let pairs = 0;
+    for (const v of nums) {
+      pairs += before.get(target - v) ?? 0;
+      before.set(v, (before.get(v) ?? 0) + 1);
+    }
+    if (pairs !== 1) throw new Error(`${pairs} pairs reach target; exactly one must`);
+  });
+}
+
 export const generator: PackageGenerator = {
+  validate,
   generate(seed) {
     const c = cases(seed);
     return { basic: c.basic.map(toInput), edge: c.edge.map(toInput), random: c.random.map(toInput), perf: c.perf.map(toInput) };

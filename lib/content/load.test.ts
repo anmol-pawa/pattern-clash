@@ -24,6 +24,7 @@ describe("generated registry", () => {
   it("serves every package by slug", () => {
     expect(problemSlugs()).toContain("pair-to-target");
     expect(getProblem("pair-to-target")?.title).toBe("Pair to Target");
+    expect(getProblem("highest-reading")?.pattern).toBe("linear-scan");
     expect(getProblem("no-such-problem")).toBeUndefined();
     expect(getProblem("__proto__")).toBeUndefined();
   });
@@ -91,9 +92,10 @@ describe("resolveHiddenTests", () => {
         return { ...g, perf: g.perf.map((s) => `${s} `) };
       },
       stress: generator.stress,
+      validate: generator.validate,
     };
     await expect(resolveHiddenTests(rawTests, drifted)).rejects.toThrow(/does not match tests.json/);
-    const short: PackageGenerator = { generate: (seed) => ({ ...generator.generate(seed), perf: [] }), stress: generator.stress };
+    const short: PackageGenerator = { generate: (seed) => ({ ...generator.generate(seed), perf: [] }), stress: generator.stress, validate: generator.validate };
     await expect(resolveHiddenTests(rawTests, short)).rejects.toThrow(/produced no input/);
   });
 

@@ -18,6 +18,7 @@ import { judgeProblem, type JudgeDeps, type JudgeResult } from "@/lib/judge/judg
 import type { RunResult } from "@/lib/judge/client";
 import { outputsMatch } from "@/lib/judge/lc";
 import { assembleLines, sampleToHarness } from "@/lib/stages/assemble";
+import { PATTERN_NAMES } from "@/lib/stages/patterns";
 import {
   componentsSchema,
   followupsSchema,
@@ -201,6 +202,32 @@ function followupRule(meta: PackageMeta, count: number): Check {
   return { name: `≥${need} follow-ups for ${meta.difficulty}`, ok: count >= need, detail: `${count}` };
 }
 
+/** Every generated input (hidden groups and stress) must satisfy the package's own `validate`. */
+export function constraintCheck(gen: PackageGenerator, hidden: Record<PackageGroup, string[]>, stress: readonly string[]): Check {
+  const all: [string, string][] = [
+    ...PACKAGE_GROUPS.flatMap((g) => hidden[g].map((input, i): [string, string] => [`${g} #${i + 1}`, input])),
+    ...stress.map((input, i): [string, string] => [`stress #${i + 1}`, input]),
+  ];
+  for (const [where, input] of all) {
+    const problem = gen.validate(input);
+    if (problem !== null) return { name: "every generated input meets the constraints", ok: false, detail: `${where}: ${problem}` };
+  }
+  return { name: "every generated input meets the constraints", ok: true, detail: `${all.length} inputs` };
+}
+
+/** Scout and threat wiring: the cracking card can be drawn, every card has a name, every threat has a counter. */
+export function battleChecks(meta: PackageMeta, optimalIds: readonly string[]): Check[] {
+  const deckIds = meta.battle.deck.map((c) => c.id);
+  const unnamed = [...new Set([...meta.patterns, ...deckIds])].filter((id) => !(id in PATTERN_NAMES));
+  const counters = new Set([...optimalIds, ...PACKAGE_GROUPS.map((g) => `test:${g}`)]);
+  const orphan = meta.battle.threats.filter((t) => !counters.has(t.counter)).map((t) => `${t.id} → ${t.counter}`);
+  return [
+    { name: "the deck holds the cracking card", ok: deckIds.includes(meta.patterns[0]), detail: meta.patterns[0] },
+    { name: "every card has a display name", ok: unnamed.length === 0, detail: unnamed.join(", ") || undefined },
+    { name: "every threat is countered by an optimal component or a test group", ok: orphan.length === 0, detail: orphan.join(", ") || undefined },
+  ];
+}
+
 // ---------- the verifier ----------
 
 async function importExport<T>(file: string, name: string): Promise<T | undefined> {
@@ -292,12 +319,13 @@ export async function verifyPackage(dirIn: string, opts: VerifyOptions = {}): Pr
     checks.push({ name: "recognition lists the cracking card", ok: recognition.value.cards.includes(meta.patterns[0]), detail: meta.patterns[0] });
   }
   if (followups.value) checks.push(followupRule(meta, followups.value.length));
+  checks.push(...battleChecks(meta, components.value?.tiers.optimal.map((c) => c.id) ?? []));
   const md = (f: string) => readFileSync(join(dir, f), "utf8");
   checks.push(...markdownChecks({ problem: md("problem.md"), hints: md("hints.md"), editorial: md("editorial.md"), explain: md("explain.md") }, meta.title));
 
   const gen = await importExport<PackageGenerator>(join(dir, "gen.ts"), "generator");
-  if (!gen || typeof gen.generate !== "function" || typeof gen.stress !== "function") {
-    checks.push({ name: "gen.ts exports generator { generate, stress }", ok: false });
+  if (!gen || typeof gen.generate !== "function" || typeof gen.stress !== "function" || typeof gen.validate !== "function") {
+    checks.push({ name: "gen.ts exports generator { generate, stress, validate }", ok: false });
     return fail(meta.slug);
   }
 
@@ -320,6 +348,7 @@ export async function verifyPackage(dirIn: string, opts: VerifyOptions = {}): Pr
 
   // tests.json is generated: inputs from gen.ts, expected from the reference.
   const inputs = gen.generate(TESTS_SEED);
+  checks.push(constraintCheck(gen, inputs, gen.stress(TESTS_SEED, STRESS_COUNT)));
   const groups = {} as FullTests["groups"];
   for (const g of PACKAGE_GROUPS) {
     const out = await outputsOf(driver, solution, inputs[g], slow);
