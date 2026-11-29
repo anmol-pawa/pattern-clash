@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Broken package copies written by scripts/content/verify.test.ts.
+    ".content-cache/**",
   ]),
 ]);
 

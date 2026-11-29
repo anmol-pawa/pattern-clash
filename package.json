@@ -18,7 +18,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage lib/battle",
     "e2e": "playwright test",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "content:verify": "vitest run --config vitest.content.config.ts",
+    "content:tests": "vitest run --config vitest.content.config.ts --mode write"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
@@ -32,7 +34,8 @@
     "next": "16.4.6",
     "pixi.js": "8.22.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
