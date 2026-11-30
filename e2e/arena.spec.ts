@@ -78,3 +78,20 @@ test("reduced motion is on by default when the system asks for it", async ({ bro
   await expect(page.getByRole("checkbox", { name: "Reduced motion" })).toBeChecked();
   await context.close();
 });
+
+test("arena survives a drag-resize and redraws once the size settles", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "viewport resizing is a desktop behaviour");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/dev/sim");
+  await page.waitForSelector("[data-ready=true]");
+  await waitForTick(page, 60);
+  // One resize per frame for a while, as a window drag produces; the arena must keep running and not throw.
+  for (let w = 1280; w >= 900; w -= 20) await page.setViewportSize({ width: w, height: 720 });
+  await page.waitForTimeout(400);
+  const canvas = await page.locator("canvas[aria-label='Battle arena']").boundingBox();
+  expect(canvas?.width ?? 0).toBeGreaterThan(0);
+  await waitForTick(page, 200);
+  await page.screenshot({ path: `test-results/arena-${info.project.name}-resized.png` });
+  expect(errors).toEqual([]);
+});

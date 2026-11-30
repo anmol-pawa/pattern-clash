@@ -11,21 +11,50 @@
   isolation: isolate;
 }
 
-.lanes {
+/*
+ * A faded slice of the battle field behind the title: checkered meadow, two stone paths and a river with plank
+ * bridges, in the arena's own colours (game/render/draw.ts). It fades out at the top and bottom and sits dim enough
+ * that the text in front keeps its contrast.
+ */
+.field {
   position: absolute;
   inset: 0;
-  display: flex;
-  justify-content: center;
-  gap: 32%;
   z-index: -1;
-  opacity: 0.35;
+  opacity: 0.3;
+  background: repeating-conic-gradient(#67b94f 0 25%, #5cac46 0 50%) 0 0 / 56px 56px;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 72%, transparent);
 }
 
-.lanes span {
-  width: 2px;
-  height: 100%;
-  background: linear-gradient(180deg, transparent, var(--cyan) 30%, var(--magenta) 70%, transparent);
-  box-shadow: 0 0 12px var(--cyan);
+.path,
+.bridge {
+  position: absolute;
+  left: var(--x);
+  width: clamp(44px, 12vw, 72px);
+  transform: translateX(-50%);
+}
+
+.path {
+  top: 0;
+  bottom: 0;
+  background: #d4bf8e;
+  border-inline: 4px solid #a98f5f;
+}
+
+.river {
+  position: absolute;
+  inset-inline: 0;
+  top: 40%;
+  height: clamp(40px, 8vh, 64px);
+  background: repeating-linear-gradient(90deg, #2d8bd6 0 28px, #3a97df 28px 56px);
+  border-block: 4px solid #1f6aa8;
+}
+
+.bridge {
+  top: -8px;
+  bottom: -8px;
+  background: repeating-linear-gradient(180deg, #a8743f 0 10px, #76502a 10px 12px);
+  border-inline: 4px solid #76502a;
+  border-radius: 4px;
 }
 
 .hero {
