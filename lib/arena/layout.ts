@@ -97,3 +97,11 @@ export function unitPoint(layout: ArenaLayout, lane: Lane, progress: number): Po
   const t = clamp01(progress / LANE_LENGTH);
   return { x: layout.laneX[lane], y: lerp(layout.enemyY, layout.playerY, t) };
 }
+
+/**
+ * Which lane a card dropped at screen x lands in (R1.6c). The field is mirror-symmetric about the host's vertical
+ * centre line, so the left half is the left lane and the rest is the right lane.
+ */
+export function laneAtX(x: number, hostLeft: number, hostWidth: number): Lane {
+  return x < hostLeft + hostWidth / 2 ? "left" : "right";
+}

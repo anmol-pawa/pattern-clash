@@ -107,6 +107,55 @@ describe("pattern cards", () => {
   });
 });
 
+describe("drop lane (R1.6c)", () => {
+  const SAMPLES = Array.from({ length: makeConfig().sampleCount }, (_, index): BattleInput => ({ type: "sample", index, passed: true }));
+
+  it("a correct card dropped on the right lane lands the pattern hit on the right tower", () => {
+    const s0 = battleWithCardInHand("hashing");
+    const s1 = step(s0, [{ type: "playCard", handIndex: handIndexOf(s0, "hashing"), lane: "right" }]);
+    expect(s1.events[0]).toEqual({ type: "deploy", cardId: "hashing", correct: true, lane: "right" });
+    expect(s1.events[1]).toEqual({ type: "towerHit", tower: "right", check: "pattern", hp: 50 });
+    expect([s1.towers.left.hp, s1.towers.right.hp]).toEqual([100, 50]);
+  });
+
+  it("after a right-lane drop, complexity finishes the right tower and the samples fall on the left", () => {
+    const s0 = battleWithCardInHand("hashing");
+    const s1 = step(s0, [{ type: "playCard", handIndex: handIndexOf(s0, "hashing"), lane: "right" }, { type: "complexity", correct: true }]);
+    expect(s1.towers.right.hp).toBe(0);
+    expect(s1.events).toContainEqual({ type: "towerDestroyed", tower: "right" });
+    const s2 = step(s1, SAMPLES);
+    expect(s2.towers.left.hp).toBe(0);
+    expect(resultOf(s2).crowns).toBe(2);
+    const s3 = step(s2, ALL_HIDDEN);
+    expect(resultOf(s3).crowns).toBe(3);
+  });
+
+  it("a tap (no lane) and a left drop both keep the approach on the left tower", () => {
+    for (const lane of [undefined, "left"] as const) {
+      const s0 = battleWithCardInHand("hashing");
+      const input: BattleInput = lane ? { type: "playCard", handIndex: handIndexOf(s0, "hashing"), lane } : { type: "playCard", handIndex: handIndexOf(s0, "hashing") };
+      const s1 = step(s0, [input]);
+      expect([s1.towers.left.hp, s1.towers.right.hp]).toEqual([50, 100]);
+    }
+  });
+
+  it("a wrong card carries its drop lane on the deploy event and moves no segments", () => {
+    const s0 = createBattle(makeConfig(), 1);
+    const i = s0.hand.findIndex((c) => c.id !== "hashing");
+    const s1 = step(s0, [{ type: "playCard", handIndex: i, lane: "right" }]);
+    expect(s1.events[0]).toEqual({ type: "deploy", cardId: s0.hand[i].id, correct: false, lane: "right" });
+    expect(s1.towers).toEqual(s0.towers);
+  });
+
+  it("once a side tower has taken damage, a right drop cannot move the approach checks", () => {
+    const s0 = battleWithCardInHand("hashing");
+    const s1 = step(s0, [{ type: "sample", index: 0, passed: true }]);
+    const s2 = step(s1, [{ type: "playCard", handIndex: handIndexOf(s1, "hashing"), lane: "right" }]);
+    expect(s2.towers.left.hp).toBe(50);
+    expect(s2.towers.right.hp).toBe(s1.towers.right.hp);
+  });
+});
+
 describe("tower checks", () => {
   it("pattern plus complexity destroys the left tower", () => {
     const s0 = battleWithCardInHand("hashing");

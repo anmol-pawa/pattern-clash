@@ -17,8 +17,8 @@ import {
 } from "./constants";
 import { earnedCrowns, finalCrowns, isDestroyed, outcome, type Outcome } from "./crowns";
 import { shuffle } from "./rng";
-import { applyCheck, buildTowers } from "./towers";
-import type { BattleConfig, BattleEvent, BattleInput, BattleState, Threat, TimedInput, UnitState } from "./types";
+import { applyCheck, assignApproachLane, buildTowers } from "./towers";
+import type { BattleConfig, BattleEvent, BattleInput, BattleState, Lane, Threat, TimedInput, UnitState } from "./types";
 
 export function spawnTick(threat: Threat): number {
   return Math.round(threat.spawnAtSec * TICK_HZ);
@@ -86,8 +86,11 @@ function counter(state: BattleState, id: string): BattleState {
   return emit({ ...state, counters, units }, ...hit.map((u): BattleEvent => ({ type: "unitCountered", uid: u.uid, counter: id })));
 }
 
-/** Pay focus, cycle the card to the back of the queue, then resolve it against the problem's pattern. */
-function playCard(state: BattleState, handIndex: number): BattleState {
+/**
+ * Pay focus, cycle the card to the back of the queue, then resolve it against the problem's pattern. A dropped lane
+ * rides on the deploy event; for the right card it also picks the side tower the approach checks live on.
+ */
+function playCard(state: BattleState, handIndex: number, lane?: Lane): BattleState {
   const card = state.hand[handIndex];
   if (!card) return state;
   const focus = focusOf(state);
@@ -95,10 +98,12 @@ function playCard(state: BattleState, handIndex: number): BattleState {
   const hand = state.hand.map((c, i) => (i === handIndex ? state.queue[0] : c));
   const queue = [...state.queue.slice(1), card];
   const paid = { ...state, hand, queue, focusTicks: state.focusTicks - card.cost * TICKS_PER_FOCUS };
+  const where = lane ? { lane } : {};
   if (card.id !== state.config.correctPattern) {
-    return emit(paid, { type: "deploy", cardId: card.id, correct: false }, { type: "repel", cardId: card.id });
+    return emit(paid, { type: "deploy", cardId: card.id, correct: false, ...where }, { type: "repel", cardId: card.id });
   }
-  return satisfy(emit(paid, { type: "deploy", cardId: card.id, correct: true }), "pattern");
+  const towers = lane ? assignApproachLane(paid.towers, lane) : paid.towers;
+  return satisfy(emit({ ...paid, towers }, { type: "deploy", cardId: card.id, correct: true, ...where }), "pattern");
 }
 
 function answerFollowup(state: BattleState, index: number, correct: boolean): BattleState {
@@ -127,7 +132,7 @@ export function applyInput(state: BattleState, input: BattleInput): BattleState 
   if (state.phase !== "regulation") return state;
   switch (input.type) {
     case "playCard":
-      return playCard(state, input.handIndex);
+      return playCard(state, input.handIndex, input.lane);
     case "complexity":
       return input.correct ? satisfy(state, "complexity") : state;
     case "sample":

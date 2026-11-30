@@ -67,6 +67,14 @@ describe("stage machine", () => {
     expect(state.scout).toEqual({ picks: ["greedy", "hashing"], correctAtTick: 90, timedOut: false });
   });
 
+  it("a dragged pick forwards its drop lane to the sim; a tap does not add one", () => {
+    const { inputs } = play([
+      { type: "pickCard", cardId: "greedy", handIndex: 0, tick: 30, lane: "left" },
+      { type: "pickCard", cardId: "hashing", handIndex: 2, tick: 90, lane: "right" },
+    ]);
+    expect(inputs).toEqual([{ type: "playCard", handIndex: 0, lane: "left" }, { type: "playCard", handIndex: 2, lane: "right" }]);
+  });
+
   it("scout timeout moves on without a pattern hit", () => {
     const { state, inputs } = play([{ type: "scoutTimeout" }]);
     expect(state.stage).toBe("brute");

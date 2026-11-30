@@ -148,6 +148,35 @@ test("dragging the right card onto the arena plays it, and a card dropped off th
   await page.screenshot({ path: `test-results/battle-${info.project.name}-drag.png`, fullPage: false });
   await page.mouse.up();
   await stage(page, "brute");
+  // Dropped on the left half: the pattern hit lands on the left tower, as a tap does.
+  await expect(page.locator("[data-arena]")).toHaveAttribute("data-hp-left", "50");
+  await expect(page.locator("[data-arena]")).toHaveAttribute("data-hp-right", "100");
+  expect(errors).toEqual([]);
+});
+
+test("dropping the right card on the right lane sends the pattern hit to the right tower", async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`/battle/${P.slug}`);
+  await stage(page, "scout");
+  await page.waitForSelector("[data-ready=true]");
+  const card = page.getByRole("button", { name: /^Hashing, costs/ });
+  await card.scrollIntoViewIfNeeded();
+  const from = await card.boundingBox();
+  const arena = await page.locator("[data-arena]").boundingBox();
+  if (!from || !arena) throw new Error("card or arena not laid out");
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  const top = Math.max(arena.y, 0);
+  await page.mouse.move(arena.x + arena.width * 0.75, Math.min(top + 80, arena.y + arena.height - 10), { steps: 8 });
+  await page.mouse.up();
+  await stage(page, "brute");
+  await expect(page.locator("[data-arena]")).toHaveAttribute("data-hp-right", "50");
+  await expect(page.locator("[data-arena]")).toHaveAttribute("data-hp-left", "100");
+  // Let the champion march up the right lane before the screenshot.
+  await page.waitForTimeout(1500);
+  await page.locator("[data-arena]").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/battle-${info.project.name}-right-lane.png`, fullPage: false });
   expect(errors).toEqual([]);
 });
 

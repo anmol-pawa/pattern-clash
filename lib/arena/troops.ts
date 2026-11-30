@@ -162,7 +162,7 @@ export function ingestTroops(state: TroopState, events: readonly BattleEvent[], 
   let s = state;
   for (const e of events) {
     if (e.type === "unitSpawn") s = { ...s, units: { ...s.units, [e.uid]: { kind: e.kind, lane: e.lane } } };
-    else if (e.type === "deploy" && !e.correct) s = addTroop(s, { kind: "champion", lane: alternateLane(s), t: 1, mode: "walk" });
+    else if (e.type === "deploy" && !e.correct) s = addTroop(s, { kind: "champion", lane: e.lane ?? alternateLane(s), t: 1, mode: "walk" });
     else if (e.type === "towerHit") s = towerHit(s, e.tower, e.check, e.hp);
     else if (e.type === "towerDestroyed") s = towerDestroyed(s, e.tower);
     else if (e.type === "unitCountered") s = countered(s, e.uid, before);

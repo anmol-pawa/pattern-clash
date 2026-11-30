@@ -107,6 +107,18 @@ describe("troops", () => {
     expect(ingestTroops(createTroops(), [{ type: "deploy", cardId: "hashing", correct: true }], []).troops).toEqual([]);
   });
 
+  it("a repelled card's champion walks the lane it was dropped on", () => {
+    for (const lane of ["left", "right"] as const) {
+      const s = ingestTroops(createTroops(), [{ type: "deploy", cardId: "bfs", correct: false, lane }], []);
+      expect(s.troops[0].lane).toBe(lane);
+    }
+  });
+
+  it("a pattern hit on the right tower marches up the right lane", () => {
+    const s = ingestTroops(createTroops(), [{ type: "towerHit", tower: "right", check: "pattern", hp: 50 }], []);
+    expect(s.troops.map((t) => [t.lane, t.target])).toEqual([["right", "right"]]);
+  });
+
   it("a countered threat is met by a defender, they fight, and the threat poofs with a counter impact", () => {
     let s = ingestTroops(createTroops(), [{ type: "unitSpawn", uid: 4, kind: "twin", lane: "left", label: "duplicates" }], []);
     s = ingestTroops(s, [{ type: "unitCountered", uid: 4, counter: "c" }], [unit(4, LANE_LENGTH * 0.3)]);
