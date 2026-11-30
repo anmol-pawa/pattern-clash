@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { problemOrThrow } from "../lib/content/testing";
 
+/** Arena 1 battles in sheet order (row 31). */
+const ARENA_1 = ["gate-tally"];
 /** Arena 3 battles in sheet order (rows 39, 45, 53, 54, 56). */
 const ARENA_3 = ["highest-reading", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
+const OPEN: readonly (readonly [number, readonly string[]])[] = [
+  [1, ARENA_1],
+  [3, ARENA_3],
+];
 
 // Vercel Analytics / Speed Insights scripts only exist on Vercel; locally they 404.
 const IGNORED = /_vercel\/(insights|speed-insights)|Failed to load resource/;
@@ -16,13 +22,17 @@ test("title screen renders, fits the viewport and logs no errors", async ({ page
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /pattern clash/i })).toBeVisible();
-  const list = page.getByRole("region", { name: /arena 3/i }).getByRole("link");
-  await expect(list).toHaveCount(ARENA_3.length);
-  for (const [i, slug] of ARENA_3.entries()) {
-    await expect(list.nth(i)).toHaveAttribute("href", `/battle/${slug}`);
-    const box = await list.nth(i).boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  for (const [arena, slugs] of OPEN) {
+    const list = page.getByRole("region", { name: new RegExp(`^arena ${arena} `, "i") }).getByRole("link");
+    await expect(list).toHaveCount(slugs.length);
+    for (const [i, slug] of slugs.entries()) {
+      await expect(list.nth(i)).toHaveAttribute("href", `/battle/${slug}`);
+      const box = await list.nth(i).boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
   }
+  // Play jumps to the first open arena.
+  await expect(page.getByRole("link", { name: "Play" })).toHaveAttribute("href", "#arena-1-title");
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -36,7 +46,7 @@ test("title screen renders, fits the viewport and logs no errors", async ({ page
   expect(errors).toEqual([]);
 });
 
-for (const slug of ARENA_3) {
+for (const slug of [...ARENA_1, ...ARENA_3]) {
   test(`the title screen opens ${slug} in Scout`, async ({ page }) => {
     const { title } = problemOrThrow(slug);
     await page.goto("/");

@@ -306,8 +306,8 @@
   "sheetTitle": "Find the highest/lowest frequency element",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "gate-tally",
+  "status": "shipped"
  },
  {
   "sheetNo": 32,

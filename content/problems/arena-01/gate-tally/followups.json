@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Gate ids are now promised to lie in 0..1000. Can you drop the hash map?",
+    "changedConstraint": "small non-negative id range",
+    "newApproach": "Use a plain array of 1001 counters indexed by id; then sweep ids in increasing order, so the first id to reach a count already is the smaller one",
+    "newComplexity": "O(n + R) time, O(R) space for R = 1001 ids, with no hashing",
+    "options": [
+      "Count into an array of 1001 slots indexed by id and sweep the ids in increasing order",
+      "Keep the hash map; a small range changes nothing",
+      "Sort the log, since the range is small"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The warden now wants the k busiest gates, busiest first. What changes?",
+    "changedConstraint": "top k instead of top 1",
+    "newApproach": "Count with the same hash map, then keep a min-heap of size k over (count, id) pairs, or bucket the ids by count and read the buckets from the top",
+    "newComplexity": "O(n + d log k) with a heap over d distinct ids, or O(n) with count buckets",
+    "options": [
+      "Count with the hash map, then keep a size-k min-heap of (count, id) or bucket ids by count",
+      "Run the busiest scan k times, removing the winner each time",
+      "Sort the raw log and take the first k values"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "An adversary chooses the ids to collide in your hash table. What is the risk and the fix?",
+    "changedConstraint": "adversarial input against the hash function",
+    "newApproach": "Worst-case hashing degrades to O(n²); sort a copy and count runs for a guaranteed O(n log n), or use a randomised hash",
+    "newComplexity": "O(n log n) worst case with sorting",
+    "options": [
+      "Collisions can make it O(n²); sort a copy and count runs, or randomise the hash",
+      "There is no risk: unordered_map is always O(1)",
+      "Reserve more buckets and the problem disappears"
+    ],
+    "answer": 0
+  }
+]

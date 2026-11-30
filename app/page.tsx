@@ -2,15 +2,16 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import index from "@/content/a2z-index.json";
 import { packageRefs } from "@/lib/content/problems";
-import { arenaView } from "@/lib/curriculum/arena";
+import { openArenas } from "@/lib/curriculum/arena";
 import { summarize, type IndexRow } from "@/lib/curriculum/summary";
 import styles from "./page.module.css";
 
 const rows = index as IndexRow[];
 const summary = summarize(rows);
-/** The vertical-slice arena; the trophy road (ROADMAP P2.3) replaces this single list. */
-const OPEN_ARENA = 3;
-const arena = arenaView(rows, packageRefs(), OPEN_ARENA);
+/** Every arena with a shipped battle; the trophy road (ROADMAP P2.3) replaces this flat list. */
+const arenas = openArenas(rows, packageRefs());
+const headingId = (arena: number): string => `arena-${arena}-title`;
+const playHref = arenas.length > 0 ? `#${headingId(arenas[0].arena)}` : "#";
 /** The two lanes of the backdrop field, as fractions of the screen width. */
 const LANE_X = ["28%", "72%"] as const;
 
@@ -50,7 +51,7 @@ export default function TitleScreen() {
         <p className={styles.tagline}>Read the lane. Name the pattern. Build the answer in C++.</p>
       </header>
 
-      <a className={styles.play} href="#arena-title">
+      <a className={styles.play} href={playHref}>
         Play
       </a>
 
@@ -69,10 +70,10 @@ export default function TitleScreen() {
         </div>
       </dl>
 
-      {arena && (
-        <section className={styles.arena} aria-labelledby="arena-title">
+      {arenas.map((arena) => (
+        <section key={arena.arena} className={styles.arena} aria-labelledby={headingId(arena.arena)}>
           <div className={styles.arenaHead}>
-            <h2 id="arena-title">
+            <h2 id={headingId(arena.arena)}>
               Arena {arena.arena} <span>{arena.name}</span>
             </h2>
             <p>
@@ -94,9 +95,9 @@ export default function TitleScreen() {
               </li>
             ))}
           </ol>
-          <p className={styles.soon}>More arenas open as their battles ship.</p>
         </section>
-      )}
+      ))}
+      {arenas.length > 0 && <p className={styles.soon}>More arenas open as their battles ship.</p>}
     </main>
   );
 }

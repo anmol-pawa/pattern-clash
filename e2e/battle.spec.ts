@@ -97,7 +97,7 @@ test("one problem plays end to end: scout, brute, build, prove, explain, overtim
   expect(errors).toEqual([]);
 });
 
-for (const slug of ["highest-reading", "empty-slots-last", "beacon-bands", "richest-run"]) {
+for (const slug of ["gate-tally", "highest-reading", "empty-slots-last", "beacon-bands", "richest-run"]) {
   test(`the ${slug} package opens in Scout with its statement and a full hand`, async ({ page }, info) => {
     const Q = problemOrThrow(slug);
     const errors: string[] = [];

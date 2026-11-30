@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "The question is about how often each value occurs, not where it occurs",
+    "Values are large or negative, so they cannot index an array directly",
+    "Each value's count is needed more than once, so recounting it is wasted work"
+  ],
+  "misleadingCues": [
+    "\"Busiest\" suggests a heap, but a heap ranks many items; the top one and the bottom one need only a single sweep over the counts",
+    "Sorting puts equal ids side by side and works, but spends n log n on what one counting pass settles on average in O(n)"
+  ],
+  "cards": ["hashing", "heap-top-k"],
+  "threats": [
+    "Two gates tied on the top count, the larger one seen first",
+    "A log with no gate 0",
+    "A single pass",
+    "n = 100,000 distinct gates"
+  ]
+}
