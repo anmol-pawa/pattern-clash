@@ -3,6 +3,10 @@
 import type { TestLoader } from "../hiddenTests";
 
 export const TEST_LOADERS: Readonly<Record<string, TestLoader>> = {
+  "flag-ledger": async () => {
+    const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/flag-ledger/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/flag-ledger/gen")]);
+    return { tests: tests.default, generator: gen.generator };
+  },
   "gate-tally": async () => {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/gate-tally/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/gate-tally/gen")]);
     return { tests: tests.default, generator: gen.generator };

@@ -1,0 +1,121 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-setup",
+        "title": "One answer per question",
+        "lines": ["vector<int> answers;", "answers.reserve(queries.size());", "for (const auto& q : queries) {"],
+        "edge": false,
+        "why": {
+          "prompt": "Why reserve queries.size() slots up front?",
+          "options": [
+            "Exactly one answer is pushed per question, so the vector never has to grow and copy itself",
+            "Without it push_back would fail",
+            "It fills every answer with 0"
+          ],
+          "answer": 0
+        },
+        "mistake": "Resizing to queries.size() and then pushing back doubles the length: the first q answers are leftover zeros."
+      },
+      {
+        "id": "brute-scan",
+        "title": "Recount the whole log",
+        "lines": [
+          "    int c = 0;",
+          "    for (const auto& f : sightings) c += (f == q);",
+          "    answers.push_back(c);",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "What does this inner loop cost over the whole run?",
+          "options": ["n steps for each of q questions: n · q in total", "n steps in total", "q steps in total"],
+          "answer": 0
+        },
+        "mistake": "Declaring c outside the question loop carries one question's count into the next."
+      },
+      {
+        "id": "brute-report",
+        "title": "Report",
+        "lines": ["return answers;"],
+        "edge": false,
+        "why": {
+          "prompt": "What order are the answers in?",
+          "options": ["The order of queries", "Sorted by flag", "The order the flags were first sighted"],
+          "answer": 0
+        },
+        "mistake": "Sorting the answers loses which question each one belongs to."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "tally",
+        "title": "Count the log once",
+        "lines": [
+          "unordered_map<int, int> count;  // flag -> sightings",
+          "count.reserve(sightings.size());",
+          "for (const auto& f : sightings) ++count[f];"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why a hash map rather than an array indexed by flag?",
+          "options": [
+            "Flags reach ±10⁹ and can be negative, so an array would need 2 × 10⁹ slots",
+            "Arrays cannot hold counts",
+            "A hash map answers in sorted order"
+          ],
+          "answer": 0
+        },
+        "mistake": "An unordered_set remembers that a flag was seen, not how often: every seen flag would answer 1."
+      },
+      {
+        "id": "answer-slots",
+        "title": "One answer per question",
+        "lines": ["vector<int> answers;", "answers.reserve(queries.size());", "for (const auto& q : queries) {"],
+        "edge": false,
+        "why": {
+          "prompt": "Why build the whole table before reading any question?",
+          "options": [
+            "Every question needs the complete count and the log does not change, so counting first makes each question one lookup",
+            "Questions must be read in sorted order",
+            "It saves memory"
+          ],
+          "answer": 0
+        },
+        "mistake": "Counting while reading the questions answers each one with a partial count of the log."
+      },
+      {
+        "id": "lookup-missing",
+        "title": "Look up without inserting",
+        "lines": [
+          "    const auto it = count.find(q);  // find never inserts",
+          "    answers.push_back(it == count.end() ? 0 : it->second);",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why find() here, when count[q] would also return 0 for a missing flag?",
+          "options": [
+            "count[q] inserts every missing flag into the table, so 10⁵ misses add 10⁵ junk entries; find() only reads",
+            "count[q] returns the wrong number for a seen flag",
+            "find() is the only way to read a map"
+          ],
+          "answer": 0
+        },
+        "mistake": "Erasing a flag after answering it makes the next question about the same flag answer 0."
+      },
+      {
+        "id": "report",
+        "title": "Report",
+        "lines": ["return answers;"],
+        "edge": false,
+        "why": {
+          "prompt": "What order are the answers in?",
+          "options": ["The order of queries", "Sorted by flag", "Sorted by count"],
+          "answer": 0
+        },
+        "mistake": "Returning the table itself answers a different question: it lists every sighted flag, not the asked ones."
+      }
+    ]
+  }
+}

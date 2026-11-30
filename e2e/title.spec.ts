@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { problemOrThrow } from "../lib/content/testing";
 
-/** Arena 1 battles in sheet order (row 31). */
-const ARENA_1 = ["gate-tally"];
+/** Arena 1 battles in sheet order (rows 30, 31). */
+const ARENA_1 = ["flag-ledger", "gate-tally"];
 /** Arena 3 battles in sheet order (rows 39, 45, 53, 54, 56). */
 const ARENA_3 = ["highest-reading", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
 const OPEN: readonly (readonly [number, readonly string[]])[] = [
