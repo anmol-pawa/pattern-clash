@@ -1,0 +1,151 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-setup",
+        "title": "Seed from the first pass",
+        "lines": [
+          "const int n = (int)passes.size();",
+          "int busy = passes[0], busyCount = -1;",
+          "int quiet = passes[0], quietCount = n + 1;",
+          "for (int i = 0; i < n; ++i) {"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why start busyCount at −1 and quietCount at n + 1?",
+          "options": [
+            "Every real count lies in 1..n, so the first gate checked replaces both seeds",
+            "Those are the counts of passes[0]",
+            "They stop the loop early"
+          ],
+          "answer": 0
+        },
+        "mistake": "Seeding the quiet count at 0 means no real gate ever undercuts it."
+      },
+      {
+        "id": "brute-recount",
+        "title": "Recount by scanning",
+        "lines": [
+          "    int c = 0;",
+          "    for (int j = 0; j < n; ++j) c += (passes[j] == passes[i]);",
+          "    const int id = passes[i];"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "What does this inner loop cost over the whole run?",
+          "options": ["n steps for each of n passes: n² in total", "n steps in total", "log n per pass"],
+          "answer": 0
+        },
+        "mistake": "Starting j at i + 1 counts only the later passes, so later copies of a gate get smaller counts than the first."
+      },
+      {
+        "id": "brute-compare",
+        "title": "Keep both extremes",
+        "lines": [
+          "    if (c > busyCount || (c == busyCount && id < busy)) { busy = id; busyCount = c; }",
+          "    if (c < quietCount || (c == quietCount && id < quiet)) { quiet = id; quietCount = c; }",
+          "}",
+          "return {busy, quiet};"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why compare ids when the counts are equal?",
+          "options": ["The statement breaks ties by the smaller id", "To skip duplicates", "Equal counts never happen"],
+          "answer": 0
+        },
+        "mistake": "Keeping whichever gate reached the count first reports the earlier id, not the smaller one."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "tally",
+        "title": "Count every gate once",
+        "lines": [
+          "unordered_map<int, int> count;  // id -> passes",
+          "count.reserve(passes.size());",
+          "for (const auto& g : passes) ++count[g];"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why a hash map rather than an array indexed by id?",
+          "options": [
+            "Ids reach ±10⁹ and can be negative, so an array would need 2 × 10⁹ slots",
+            "Arrays cannot hold counts",
+            "A hash map keeps the ids sorted"
+          ],
+          "answer": 0
+        },
+        "mistake": "Indexing a vector by the id breaks on a negative id and cannot fit the range."
+      },
+      {
+        "id": "seed-extremes",
+        "title": "Seeds any real count beats",
+        "lines": [
+          "int busy = 0, busyCount = 0;          // every real count is at least 1",
+          "int quiet = 0, quietCount = INT_MAX;  // and far below INT_MAX"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why must quietCount start at INT_MAX and not 0?",
+          "options": [
+            "No gate has fewer than 1 pass, so a 0 seed is never replaced and the made-up id 0 is reported",
+            "INT_MAX is faster to compare",
+            "A 0 seed would break the busiest as well"
+          ],
+          "answer": 0
+        },
+        "mistake": "A quiet count seeded at 0 reports gate 0 even when no such gate exists."
+      },
+      {
+        "id": "pick-busiest",
+        "title": "Busiest, smaller id on a tie",
+        "lines": [
+          "for (const auto& [id, c] : count) {",
+          "    if (c > busyCount || (c == busyCount && id < busy)) { busy = id; busyCount = c; }"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does the tie test compare ids instead of keeping the first gate found?",
+          "options": [
+            "An unordered_map iterates in no useful order, so the first gate found need not be the smaller id",
+            "It makes the loop faster",
+            "Ties cannot happen in a hash map"
+          ],
+          "answer": 0
+        },
+        "mistake": "Keeping the first gate to reach the top count reports whichever id the map or the log showed first."
+      },
+      {
+        "id": "pick-quietest",
+        "title": "Quietest, same tie rule",
+        "lines": [
+          "    if (c < quietCount || (c == quietCount && id < quiet)) { quiet = id; quietCount = c; }",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why can the busiest and quietest checks share one loop?",
+          "options": [
+            "Both read the same (id, count) pairs, and neither choice depends on the other",
+            "The quietest is always the last id",
+            "They must run in separate loops to be correct"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing `else if` skips the quiet check whenever a gate becomes the busiest, which breaks the single-gate case."
+      },
+      {
+        "id": "report",
+        "title": "Report both ids",
+        "lines": ["return {busy, quiet};"],
+        "edge": false,
+        "why": {
+          "prompt": "What order does the answer use?",
+          "options": ["[busiest, quietest]", "[quietest, busiest]", "[busyCount, quietCount]"],
+          "answer": 0
+        },
+        "mistake": "Returning the counts instead of the ids answers a different question."
+      }
+    ]
+  }
+}

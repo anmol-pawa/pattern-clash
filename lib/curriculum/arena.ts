@@ -44,6 +44,18 @@ export function arenaView(rows: readonly IndexRow[], packages: readonly PackageR
 }
 
 /**
+ * Every arena that has at least one shipped battle, in arena order. Until the trophy road (ROADMAP P2.3) gates them,
+ * an arena opens on the title screen as soon as its first package ships.
+ */
+export function openArenas(rows: readonly IndexRow[], packages: readonly PackageRef[]): ArenaView[] {
+  const arenas = [...new Set(packages.map((p) => p.arena))].sort((a, b) => a - b);
+  return arenas.flatMap((a) => {
+    const view = arenaView(rows, packages, a);
+    return view ? [view] : [];
+  });
+}
+
+/**
  * Disagreements between the index and the packages. Empty when every row a package claims is a problem row in the
  * package's arena marked shipped with the package's slug, and every row carrying a slug is claimed by that package.
  */

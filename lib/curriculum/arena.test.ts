@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import index from "@/content/a2z-index.json";
 import { packageRefs } from "@/lib/content/problems";
-import { arenaView, indexMismatches, type PackageRef } from "./arena";
+import { arenaView, indexMismatches, openArenas, type PackageRef } from "./arena";
 import type { IndexRow } from "./summary";
 
 const row = (over: Partial<IndexRow>): IndexRow => ({
@@ -23,6 +23,31 @@ const pkg = (over: Partial<PackageRef>): PackageRef => ({
   difficulty: "easy",
   sheetRef: { sheetNo: [1] },
   ...over,
+});
+
+describe("openArenas", () => {
+  it("lists each arena with a package once, in arena order, and skips arenas without packages", () => {
+    const rows = [row({ sheetNo: 1, arena: 1, stepTitle: "Basics" }), row({ sheetNo: 2 }), row({ sheetNo: 3 }), row({ sheetNo: 4, arena: 4 })];
+    const packages = [
+      pkg({ slug: "b", sheetRef: { sheetNo: [3] } }),
+      pkg({ slug: "a", arena: 1, sheetRef: { sheetNo: [1] } }),
+      pkg({ slug: "c", sheetRef: { sheetNo: [2] } }),
+    ];
+    const open = openArenas(rows, packages);
+    expect(open.map((v) => v.arena)).toEqual([1, 3]);
+    expect(open[0].name).toBe("Basics");
+    expect(open[1].battles.map((b) => b.slug)).toEqual(["c", "b"]);
+  });
+
+  it("drops a package whose arena the index does not hold", () => {
+    expect(openArenas([row({})], [pkg({ arena: 9 })])).toEqual([]);
+  });
+
+  it("opens Arena 1 and Arena 3 for the shipped packages", () => {
+    const open = openArenas(index as IndexRow[], packageRefs());
+    expect(open.map((v) => v.arena)).toEqual([1, 3]);
+    expect(open[0].battles.map((b) => b.slug)).toEqual(["gate-tally"]);
+  });
 });
 
 describe("arenaView", () => {
