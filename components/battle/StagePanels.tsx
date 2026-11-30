@@ -10,6 +10,7 @@ import type { StageAction, StageProblem, StageState } from "@/lib/stages/types";
 import { useBuildMode } from "../useBuildMode";
 import styles from "./battle.module.css";
 import { Choices } from "./Choices";
+import { useCardDrag, type DropPoint } from "./useCardDrag";
 
 /** The editor is split out and client-only, so phones (Parsons) never download CodeMirror. */
 const CodeEditor = dynamic(() => import("./CodeEditor"), {
@@ -69,6 +70,11 @@ function Statement({ problem }: { problem: StageProblem }) {
 export function ScoutPanel({ problem, stage, sim, dispatch }: PanelProps) {
   const left = Math.max(0, Math.ceil(SCOUT_SECONDS - sim.tick / TICK_HZ));
   const last = stage.scout.picks.at(-1);
+  const handleDrop = (handIndex: number, cardId: string, at: DropPoint) => {
+    spawnDeployPop(at);
+    dispatch({ type: "pickCard", cardId, handIndex, tick: sim.tick });
+  };
+  const { drag, cardHandlers } = useCardDrag(handleDrop);
   return (
     <>
       <p className={styles.stageHead}>
@@ -85,14 +91,33 @@ export function ScoutPanel({ problem, stage, sim, dispatch }: PanelProps) {
             disabled={sim.focus < card.cost}
             aria-label={`${patternName(card.id)}, costs ${card.cost} focus`}
             onClick={() => dispatch({ type: "pickCard", cardId: card.id, handIndex: i, tick: sim.tick })}
+            {...cardHandlers(i, card.id, sim.focus < card.cost)}
           >
             <span className={styles.cardName}>{patternName(card.id)}</span>
             <span className={styles.cardCost}>{card.cost}</span>
           </button>
         ))}
       </div>
+      <p className={styles.dim}>Drag a card onto the arena, or tap it, to play it.</p>
+      {drag && (
+        <div className={`${styles.ghostCard} ${drag.isOverArena ? styles.ghostReady : ""}`} style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+          {patternName(drag.cardId)}
+        </div>
+      )}
     </>
   );
+}
+
+/** A ring that pops where a card lands on the arena; it removes itself when its animation ends. */
+function spawnDeployPop(at: DropPoint): void {
+  const pop = document.createElement("div");
+  pop.className = styles.deployPop;
+  pop.style.left = `${at.x}px`;
+  pop.style.top = `${at.y}px`;
+  pop.addEventListener("animationend", () => pop.remove());
+  document.body.appendChild(pop);
+  // Reduced motion (no animation): still clean up.
+  window.setTimeout(() => pop.remove(), 1000);
 }
 
 export function BrutePanel({ problem, dispatch }: PanelProps) {

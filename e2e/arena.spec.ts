@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test.describe.configure({ timeout: 90_000 });
+// Tracing screencasts every frame and competes for the same CPU, which distorts a frame-time probe; the thresholds
+// below are unchanged, the probe just measures the game instead of the recorder.
+test.use({ trace: "off" });
 
 /** Sample rAF intervals for `frames` frames; returns [median, p95] in ms. */
 async function frameTimes(page: Page, frames: number): Promise<[number, number]> {

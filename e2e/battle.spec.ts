@@ -118,6 +118,39 @@ for (const slug of ["highest-reading", "empty-slots-last", "beacon-bands", "rich
   });
 }
 
+test("dragging the right card onto the arena plays it, and a card dropped off the arena is not played", async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`/battle/${P.slug}`);
+  await stage(page, "scout");
+  await page.waitForSelector("[data-ready=true]");
+  const card = page.getByRole("button", { name: /^Hashing, costs/ });
+  await card.scrollIntoViewIfNeeded();
+  const from = await card.boundingBox();
+  const arena = await page.locator("[data-arena]").boundingBox();
+  if (!from || !arena) throw new Error("card or arena not laid out");
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+
+  // Dropped back on the panel: nothing is played.
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 30, start.y + 30, { steps: 4 });
+  await page.mouse.up();
+  await stage(page, "scout");
+
+  // Dragged onto the arena: the ghost card follows, and letting go plays it.
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  // A point inside the arena that is also inside the viewport.
+  const top = Math.max(arena.y, 0);
+  const target = { x: arena.x + arena.width * 0.3, y: Math.min(top + 80, arena.y + arena.height - 10) };
+  await page.mouse.move(target.x, target.y, { steps: 8 });
+  await page.screenshot({ path: `test-results/battle-${info.project.name}-drag.png`, fullPage: false });
+  await page.mouse.up();
+  await stage(page, "brute");
+  expect(errors).toEqual([]);
+});
+
 test("an unknown battle slug shows the not-found page", async ({ page }) => {
   // With Cache Components the shell may already be streaming (200) when notFound() runs, so check what renders.
   await page.goto("/battle/no-such-problem");

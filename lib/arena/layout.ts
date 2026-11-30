@@ -25,7 +25,14 @@ export interface ArenaLayout {
   enemyY: number;
   playerY: number;
   riverY: number;
+  /** Half the river's height; the bridges span it at each lane. */
+  riverHalf: number;
+  /** The opponent's towers (top). The sim's tower ids name these. */
   towers: Record<TowerId, TowerSpot>;
+  /** The player's own towers (bottom), mirrored; leaking threats strike these. */
+  playerTowers: Record<TowerId, TowerSpot>;
+  /** Vertical centre of the focus bar, under the player's king. */
+  focusY: number;
 }
 
 export const DESIGN_WIDTH = 390;
@@ -33,15 +40,22 @@ export const DESIGN_WIDTH = 390;
 export const DESIGN_HEIGHT = 600;
 
 const DESIGN = {
-  laneX: { left: 100, right: 290 },
-  enemyY: 196,
-  playerY: 548,
-  riverY: 372,
+  laneX: { left: 84, right: 306 },
+  enemyY: 162,
+  playerY: 438,
+  riverY: 300,
+  riverHalf: 15,
   towers: {
-    left: { x: 100, y: 150, radius: 34 },
-    right: { x: 290, y: 150, radius: 34 },
-    king: { x: 195, y: 72, radius: 44 },
+    left: { x: 84, y: 116, radius: 26 },
+    right: { x: 306, y: 116, radius: 26 },
+    king: { x: 195, y: 50, radius: 32 },
   },
+  playerTowers: {
+    left: { x: 84, y: 484, radius: 26 },
+    right: { x: 306, y: 484, radius: 26 },
+    king: { x: 195, y: 546, radius: 32 },
+  },
+  focusY: 588,
 } as const;
 
 export function computeLayout(width: number, height: number): ArenaLayout {
@@ -63,7 +77,10 @@ export function computeLayout(width: number, height: number): ArenaLayout {
     enemyY: sy(DESIGN.enemyY),
     playerY: sy(DESIGN.playerY),
     riverY: sy(DESIGN.riverY),
+    riverHalf: DESIGN.riverHalf * scale,
     towers: { left: tower(DESIGN.towers.left), right: tower(DESIGN.towers.right), king: tower(DESIGN.towers.king) },
+    playerTowers: { left: tower(DESIGN.playerTowers.left), right: tower(DESIGN.playerTowers.right), king: tower(DESIGN.playerTowers.king) },
+    focusY: sy(DESIGN.focusY),
   };
 }
 
