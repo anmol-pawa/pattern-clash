@@ -39,7 +39,7 @@
 .emblem {
   width: min(42vw, 180px);
   height: auto;
-  filter: drop-shadow(0 0 14px rgba(62, 240, 255, 0.55));
+  filter: drop-shadow(0 0 14px rgba(255, 216, 77, 0.45));
   animation: pulse 3.2s ease-in-out infinite;
 }
 
@@ -222,4 +222,34 @@
   50% {
     transform: scale(1.04);
   }
+}
+
+/* The big call to action: jumps to the open arena's battles. */
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(70vw, 260px);
+  min-height: 60px;
+  padding: 12px 32px;
+  border: 3px solid #ffd84d;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffd84d, #f2a51a);
+  box-shadow: 0 6px 0 #a86a00, 0 10px 24px rgba(0, 0, 0, 0.4);
+  color: #3a2300;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.play:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #a86a00, 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.play:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 4px;
 }
