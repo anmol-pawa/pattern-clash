@@ -296,8 +296,8 @@
   "sheetTitle": "Counting frequencies of array elements",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "flag-ledger",
+  "status": "shipped"
  },
  {
   "sheetNo": 31,

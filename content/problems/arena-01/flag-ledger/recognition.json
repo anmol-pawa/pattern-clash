@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "The same unchanging array is asked about many times",
+    "Each question is about how often a value occurs, not where",
+    "Values are large or negative, so they cannot index an array directly"
+  ],
+  "misleadingCues": [
+    "Sorting the log and binary-searching each flag's range works, but spends (n + q) log n on what one counting pass and average O(1) lookups settle",
+    "\"Count\" suggests prefix sums, but prefix sums total a range of positions; they do not say how often a value appears anywhere"
+  ],
+  "cards": ["hashing", "binary-search"],
+  "threats": [
+    "A question about a flag that never entered, including 0",
+    "The same flag asked about twice",
+    "A flag sighted many times",
+    "100,000 sightings and 100,000 questions"
+  ]
+}

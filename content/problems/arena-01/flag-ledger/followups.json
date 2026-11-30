@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Flag numbers are now promised to lie in 0..1000. Can you drop the hash map?",
+    "changedConstraint": "small non-negative flag range",
+    "newApproach": "Count into a plain array of 1001 counters indexed by flag; each question reads one slot",
+    "newComplexity": "O(n + q) worst case and O(R) space for R = 1001 flags, with no hashing",
+    "options": [
+      "Count into an array of 1001 slots indexed by flag and read one slot per question",
+      "Keep the hash map; a small range changes nothing",
+      "Sort the log, since the range is small"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Ships keep arriving while questions come in, mixed together in one stream. What changes?",
+    "changedConstraint": "sightings and questions interleaved",
+    "newApproach": "Keep the same map live: a sighting does ++count[f], a question does a find, so each answer reflects the log so far",
+    "newComplexity": "O(1) average per event, O(n + q) in total",
+    "options": [
+      "Keep one live map: increment on a sighting, find on a question",
+      "Rebuild the whole table before every question",
+      "Hold every question until the stream ends"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The office now asks how many ships flew any flag between lo and hi. What changes?",
+    "changedConstraint": "range questions instead of single flags",
+    "newApproach": "A hash map cannot answer ranges; sort the log once and answer each [lo, hi] with upper_bound(hi) minus lower_bound(lo)",
+    "newComplexity": "O((n + q) log n) time, O(n) space for the sorted copy",
+    "options": [
+      "Sort the log once and answer each range with upper_bound minus lower_bound",
+      "Loop from lo to hi and add up the hash map counts",
+      "Keep the hash map and scan all its keys per question"
+    ],
+    "answer": 0
+  }
+]
