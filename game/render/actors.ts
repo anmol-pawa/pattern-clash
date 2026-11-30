@@ -27,11 +27,15 @@ export class ActorSprites {
 
   constructor(
     private readonly renderer: Renderer,
-    private readonly resolution: number,
+    private resolution: number,
   ) {}
 
-  /** Drop every texture; call when the arena scale changes so fighters are redrawn at the new size. */
-  reset(): void {
+  /**
+   * Drop every texture; call when the arena scale changes so fighters are redrawn at the new size. Pass the new pixel
+   * density when that changed too.
+   */
+  reset(resolution: number = this.resolution): void {
+    this.resolution = resolution;
     for (const t of this.textures.values()) t.texture.destroy(true);
     this.textures.clear();
   }

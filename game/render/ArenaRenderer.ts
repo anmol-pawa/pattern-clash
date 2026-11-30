@@ -8,6 +8,7 @@
  */
 import { Application, Container, Graphics, Rectangle, Sprite, Text, TilingSprite, type TextStyleOptions, type Texture } from "pixi.js";
 import { BURST_MS, LABEL_MS, shakeOffset, type Burst } from "@/lib/arena/fx";
+import { initialResizeGate, stepResizeGate, type ResizeGate } from "@/lib/arena/resizeGate";
 import { computeLayout, lerp, unitPoint, type ArenaLayout, type Point, type TowerSpot } from "@/lib/arena/layout";
 import { alphaOf, type RunnerState } from "@/lib/arena/runner";
 import { FIGHT_MS, isStriking, POOF_MS, shownCrowns, STRIKE_MS, type Ghost, type Troop } from "@/lib/arena/troops";
@@ -81,15 +82,18 @@ export class ArenaRenderer {
   private readonly labelTexts = new Map<number, Text>();
   private readonly unitPos = new Map<number, Point>();
   private layout: ArenaLayout = computeLayout(1, 1);
+  /** Pixel density everything is rendered and baked at; follows devicePixelRatio (capped) when it changes. */
+  private density = resolution();
+  private resizeGate: ResizeGate = initialResizeGate;
 
   private constructor(private readonly app: Application) {
-    this.actors = new ActorSprites(app.renderer, resolution());
+    this.actors = new ActorSprites(app.renderer, this.density);
     this.terrain.blendMode = "none";
     this.clockText.anchor.set(0.5);
     this.focusText.anchor.set(0.5);
     this.bannerText.anchor.set(0.5);
-    this.focusBg.cacheAsTexture({ resolution: resolution(), antialias: true });
-    this.hudG.cacheAsTexture({ resolution: resolution(), antialias: true });
+    this.focusBg.cacheAsTexture({ resolution: this.density, antialias: true });
+    this.hudG.cacheAsTexture({ resolution: this.density, antialias: true });
     app.stage.addChild(
       this.terrain,
       this.waterA,
@@ -155,11 +159,17 @@ export class ArenaRenderer {
     this.app.destroy(true, { children: true });
   }
 
+  /**
+   * Re-bake for a new host size or pixel density, but only once it has held still for a moment (`stepResizeGate`):
+   * a window drag or a phone rotation would otherwise re-bake every texture on every frame of the change. Until then
+   * the last bake is drawn stretched by Pixi's resize, which is fine for ~100 ms. A hidden host is ignored.
+   */
   private syncLayout(): void {
     const { width, height } = this.app.screen;
-    // A hidden or collapsed host has no size to bake textures at; keep the last layout until it has one.
-    if (width < 1 || height < 1) return;
-    if (width === this.layout.width && height === this.layout.height) return;
+    const step = stepResizeGate(this.resizeGate, { width, height, density: resolution() }, performance.now());
+    this.resizeGate = step.gate;
+    if (!step.bake) return;
+    if (step.bake.density !== this.density) this.setDensity(step.bake.density);
     this.layout = computeLayout(width, height);
     const l = this.layout;
     this.bakeTerrain();
@@ -169,7 +179,7 @@ export class ArenaRenderer {
       entry.look = "";
       entry.hp = Number.NaN;
     }
-    this.actors.reset();
+    this.actors.reset(this.density);
     // Bake every fighter now, not on first sight, so a new kind walking on never costs a frame.
     for (const kind of UNIT_KINDS) this.actors.warm(`u:${kind}`, this.drawThreat(kind));
     for (const kind of TROOP_KINDS) this.actors.warm(`t:${kind}`, this.drawFighter(kind));
@@ -179,6 +189,19 @@ export class ArenaRenderer {
     this.bannerText.style.fontSize = Math.max(18, 30 * l.scale);
     for (const text of this.hpTexts.values()) text.style.fontSize = this.hpSize();
     for (const text of this.labelTexts.values()) text.style.fontSize = this.labelSize();
+  }
+
+  /** The screen moved to a display with another devicePixelRatio (or the page was zoomed): render at the new density. */
+  private setDensity(density: number): void {
+    this.density = density;
+    const { width, height } = this.app.screen;
+    this.app.renderer.resize(width, height, density);
+    const cached = [this.focusBg, this.hudG, ...[...this.towerGs.values()].map((entry) => entry.g)];
+    for (const g of cached) {
+      g.cacheAsTexture(false);
+      g.cacheAsTexture({ resolution: density, antialias: true });
+    }
+    // Texts follow the renderer's resolution on their own (Pixi's resolutionChange runner).
   }
 
   /** Bake the terrain and the water tiles for the current layout: per frame they are three textured quads. */
@@ -208,7 +231,7 @@ export class ArenaRenderer {
   }
 
   private bake(g: Graphics, frame?: Rectangle): Texture {
-    const texture = this.app.renderer.generateTexture({ target: g, resolution: resolution(), antialias: true, ...(frame ? { frame } : {}) });
+    const texture = this.app.renderer.generateTexture({ target: g, resolution: this.density, antialias: true, ...(frame ? { frame } : {}) });
     g.destroy();
     this.baked.push(texture);
     return texture;
@@ -243,7 +266,7 @@ export class ArenaRenderer {
     let entry = this.towerGs.get(key);
     if (!entry) {
       entry = { g: new Graphics(), look: "", hp: Number.NaN };
-      entry.g.cacheAsTexture({ resolution: resolution(), antialias: true });
+      entry.g.cacheAsTexture({ resolution: this.density, antialias: true });
       this.towerGs.set(key, entry);
       this.towerLayer.addChild(entry.g);
     }

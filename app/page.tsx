@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import index from "@/content/a2z-index.json";
 import { packageRefs } from "@/lib/content/problems";
@@ -10,13 +11,21 @@ const summary = summarize(rows);
 /** The vertical-slice arena; the trophy road (ROADMAP P2.3) replaces this single list. */
 const OPEN_ARENA = 3;
 const arena = arenaView(rows, packageRefs(), OPEN_ARENA);
+/** The two lanes of the backdrop field, as fractions of the screen width. */
+const LANE_X = ["28%", "72%"] as const;
 
 export default function TitleScreen() {
   return (
     <main className={styles.screen}>
-      <div className={styles.lanes} aria-hidden="true">
-        <span />
-        <span />
+      <div className={styles.field} aria-hidden="true">
+        {LANE_X.map((x) => (
+          <span key={x} className={styles.path} style={{ "--x": x } as CSSProperties} />
+        ))}
+        <span className={styles.river}>
+          {LANE_X.map((x) => (
+            <span key={x} className={styles.bridge} style={{ "--x": x } as CSSProperties} />
+          ))}
+        </span>
       </div>
 
       <header className={styles.hero}>
