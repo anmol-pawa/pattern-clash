@@ -17,7 +17,8 @@ const SNAPSHOT_EVERY_FRAMES = 6;
 
 function snapshotOf(s: BattleState): SimSnapshot {
   const { crowns, outcome } = resultOf(s);
-  return { tick: s.tick, phase: s.phase, focus: focusOf(s), hand: s.hand, crowns, outcome, leaks: s.leaks, followupsCorrect: s.followupsCorrect };
+  const towerHp = { left: s.towers.left.hp, right: s.towers.right.hp, king: s.towers.king.hp };
+  return { tick: s.tick, phase: s.phase, focus: focusOf(s), hand: s.hand, crowns, outcome, leaks: s.leaks, followupsCorrect: s.followupsCorrect, towerHp };
 }
 
 type BattleProps = { problem: StageProblem; seed: number; onRestart: () => void };
@@ -115,7 +116,14 @@ function Battle({ problem, seed, onRestart }: BattleProps) {
   const props = { problem, stage, sim, dispatch };
   return (
     <main className={styles.screen} data-stage={stage.stage}>
-      <div ref={hostRef} className={styles.arena} data-arena />
+      <div
+        ref={hostRef}
+        className={styles.arena}
+        data-arena
+        data-hp-left={sim.towerHp.left}
+        data-hp-right={sim.towerHp.right}
+        data-hp-king={sim.towerHp.king}
+      />
       <section className={styles.panel} aria-live="polite">
         {stage.stage === "scout" && <ScoutPanel {...props} />}
         {stage.stage === "brute" && <BrutePanel {...props} />}

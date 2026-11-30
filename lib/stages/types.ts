@@ -1,5 +1,5 @@
 /** Battle-stage types (GDD §4). `StageProblem` is what `lib/content/load.ts` builds from a package (GDD §6). */
-import type { CardDef, HiddenGroup, Phase, Threat } from "@/lib/battle/types";
+import type { CardDef, HiddenGroup, Lane, Phase, Threat } from "@/lib/battle/types";
 import type { FunctionSpec } from "@/lib/judge/harness/driver";
 
 export interface Choice {
@@ -106,7 +106,8 @@ export interface StageState {
 }
 
 export type StageAction =
-  | { type: "pickCard"; cardId: string; handIndex: number; tick: number }
+  /** `lane` is set when the card was dragged onto the arena (the half it was dropped on); a tap leaves it out. */
+  | { type: "pickCard"; cardId: string; handIndex: number; tick: number; lane?: Lane }
   | { type: "scoutTimeout" }
   | { type: "answerBrute"; option: number }
   | { type: "setBuildMode"; mode: BuildMode }

@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { TICK_HZ } from "@/lib/battle/constants";
-import type { CardDef, Phase } from "@/lib/battle/types";
+import { laneAtX } from "@/lib/arena/layout";
+import type { CardDef, Phase, TowerId } from "@/lib/battle/types";
 import { isClean, RUBRIC, SCOUT_SECONDS } from "@/lib/stages/machine";
 import { patternName } from "@/lib/stages/patterns";
 import type { StageAction, StageProblem, StageState } from "@/lib/stages/types";
@@ -28,6 +29,8 @@ export interface SimSnapshot {
   outcome: string;
   leaks: number;
   followupsCorrect: number;
+  /** Enemy tower HP as the sim has it (the arena shows it lagged behind the marching troops). */
+  towerHp: Readonly<Record<TowerId, number>>;
 }
 
 type PanelProps = {
@@ -72,7 +75,9 @@ export function ScoutPanel({ problem, stage, sim, dispatch }: PanelProps) {
   const last = stage.scout.picks.at(-1);
   const handleDrop = (handIndex: number, cardId: string, at: DropPoint) => {
     spawnDeployPop(at);
-    dispatch({ type: "pickCard", cardId, handIndex, tick: sim.tick });
+    const arena = document.querySelector("[data-arena]")?.getBoundingClientRect();
+    const lane = arena ? laneAtX(at.x, arena.left, arena.width) : undefined;
+    dispatch(lane ? { type: "pickCard", cardId, handIndex, tick: sim.tick, lane } : { type: "pickCard", cardId, handIndex, tick: sim.tick });
   };
   const { drag, cardHandlers } = useCardDrag(handleDrop);
   return (

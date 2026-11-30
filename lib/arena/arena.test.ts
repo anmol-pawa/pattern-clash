@@ -3,10 +3,18 @@ import { LANE_LENGTH, TICK_MS } from "@/lib/battle/constants";
 import { replay } from "@/lib/battle/sim";
 import { DEMO_CONFIG, demoScript, demoSeed } from "./demo";
 import { advanceFx, applyImpacts, BURST_MS, createFx, HITSTOP_MS, ingest, LABEL_MS, SHAKE_MS, shakeOffset } from "./fx";
-import { computeLayout, DESIGN_HEIGHT, DESIGN_WIDTH, unitPoint } from "./layout";
+import { computeLayout, DESIGN_HEIGHT, DESIGN_WIDTH, laneAtX, unitPoint } from "./layout";
 import { advanceRunner, alphaOf, createRunner, queueInput } from "./runner";
 
 describe("layout", () => {
+  it("splits a drop into lanes at the host's centre line", () => {
+    expect(laneAtX(10, 0, 390)).toBe("left");
+    expect(laneAtX(194, 0, 390)).toBe("left");
+    expect(laneAtX(195, 0, 390)).toBe("right");
+    expect(laneAtX(500, 200, 400)).toBe("right");
+    expect(laneAtX(350, 200, 400)).toBe("left");
+  });
+
   it("fits the design frame inside an iPhone 14 portrait viewport, centred", () => {
     const l = computeLayout(390, 664);
     expect(l.frame.w).toBeLessThanOrEqual(390);

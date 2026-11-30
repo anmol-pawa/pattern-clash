@@ -239,7 +239,7 @@ export function reduceStage(state: StageState, action: StageAction, problem: Sta
             correctAtTick: action.cardId === problem.pattern ? action.tick : state.scout.correctAtTick,
           },
         },
-        inputs: [{ type: "playCard", handIndex: action.handIndex }],
+        inputs: [action.lane ? { type: "playCard", handIndex: action.handIndex, lane: action.lane } : { type: "playCard", handIndex: action.handIndex }],
       };
     case "brute":
       return action.type === "answerBrute" ? none({ ...state, brute: action.option, stage: "build" }) : none(state);

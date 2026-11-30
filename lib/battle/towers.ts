@@ -1,6 +1,6 @@
 /** Towers as requirement sets (GDD §3): each HP segment is tied to one check and falls when that check passes. */
 import { HIDDEN_GROUPS, TOWER_HP } from "./constants";
-import type { BattleEvent, TowerId, TowerSegment, TowerState } from "./types";
+import type { BattleEvent, Lane, TowerId, TowerSegment, TowerState } from "./types";
 
 type Towers = Readonly<Record<TowerId, TowerState>>;
 
@@ -24,11 +24,25 @@ export function buildTowers(sampleCount: number): Record<TowerId, TowerState> {
   };
 }
 
-/** Which tower owns a check id. */
-export function towerFor(check: string): TowerId {
-  if (check === "pattern" || check === "complexity") return "left";
-  if (check.startsWith("sample:")) return "right";
-  return "king";
+/** Which tower owns a check id in this tower map, or null when no segment carries it. */
+export function ownerOf(towers: Towers, check: string): TowerId | null {
+  const ids: readonly TowerId[] = ["left", "right", "king"];
+  return ids.find((id) => towers[id].segments.some((s) => s.check === check)) ?? null;
+}
+
+const untouched = (t: TowerState): boolean => t.hp === TOWER_HP && t.segments.every((s) => !s.done);
+
+/**
+ * Put the approach checks (pattern + complexity) on the side tower in `lane` (R1.6c). The opening drop picks the lane
+ * the concept attack goes up, so the side towers swap their segment sets. Only allowed while both side towers are
+ * untouched; otherwise the map is returned unchanged, so a late drop can never move landed damage between towers.
+ */
+export function assignApproachLane(towers: Towers, lane: Lane): Towers {
+  const target = towers[lane];
+  if (target.segments.some((s) => s.check === "pattern")) return towers;
+  const other = lane === "left" ? towers.right : towers.left;
+  if (!untouched(target) || !untouched(other)) return towers;
+  return { ...towers, [lane]: { ...target, segments: other.segments }, [other.id]: { ...other, segments: target.segments } };
 }
 
 /**
@@ -36,7 +50,8 @@ export function towerFor(check: string): TowerId {
  * Returns the new tower map and the events it produced.
  */
 export function applyCheck(towers: Towers, check: string): [Towers, BattleEvent[]] {
-  const id = towerFor(check);
+  const id = ownerOf(towers, check);
+  if (id === null) return [towers, []];
   const tower = towers[id];
   const index = tower.segments.findIndex((s) => s.check === check && !s.done);
   if (index < 0) return [towers, []];

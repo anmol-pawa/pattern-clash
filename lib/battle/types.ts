@@ -51,7 +51,8 @@ export interface UnitState {
 }
 
 export type BattleInput =
-  | { type: "playCard"; handIndex: number }
+  /** `lane` is where a dragged card was dropped; a tap leaves it out (the left lane). */
+  | { type: "playCard"; handIndex: number; lane?: Lane }
   | { type: "complexity"; correct: boolean }
   | { type: "sample"; index: number; passed: boolean }
   | { type: "hidden"; group: HiddenGroup; passed: boolean; optimal: boolean }
@@ -66,7 +67,7 @@ export interface TimedInput {
 }
 
 export type BattleEvent =
-  | { type: "deploy"; cardId: string; correct: boolean }
+  | { type: "deploy"; cardId: string; correct: boolean; lane?: Lane }
   | { type: "repel"; cardId: string }
   | { type: "notEnoughFocus"; cardId: string; focus: number }
   | { type: "towerHit"; tower: TowerId; check: string; hp: number }
