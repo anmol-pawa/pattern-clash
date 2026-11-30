@@ -118,11 +118,15 @@
   justify-content: space-between;
   min-height: 72px;
   padding: 10px;
-  border: 2px solid var(--cyan);
+  border: 2px solid #ffd84d;
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(62, 240, 255, 0.16), rgba(62, 240, 255, 0.03));
+  background: linear-gradient(180deg, #3d6fd8, #22408a);
+  box-shadow: 0 4px 0 #142a5c;
   color: var(--ink);
   text-align: left;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .card:disabled {
@@ -138,8 +142,9 @@
   min-width: 26px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--lime);
-  color: #0b1020;
+  background: #d25cff;
+  border: 2px solid #fff;
+  color: #fff;
   font-weight: 900;
   text-align: center;
 }
@@ -315,4 +320,55 @@
 .actions {
   display: grid;
   gap: 10px;
+}
+
+/* Drag-to-deploy (R1.3): the card follows the finger; it turns gold over the arena, where letting go plays it. */
+.ghostCard {
+  position: fixed;
+  z-index: 50;
+  transform: translate(-50%, -110%);
+  padding: 10px 14px;
+  border: 2px solid #ffffff;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3d6fd8, #22408a);
+  color: var(--ink);
+  font-weight: 800;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.ghostReady {
+  border-color: #ffd84d;
+  box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.45);
+  opacity: 1;
+}
+
+.deployPop {
+  position: fixed;
+  z-index: 40;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 4px solid #ffd84d;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: deployPop 520ms ease-out forwards;
+}
+
+@keyframes deployPop {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deployPop {
+    animation: none;
+    opacity: 0.6;
+  }
 }

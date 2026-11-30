@@ -115,7 +115,7 @@ function Battle({ problem, seed, onRestart }: BattleProps) {
   const props = { problem, stage, sim, dispatch };
   return (
     <main className={styles.screen} data-stage={stage.stage}>
-      <div ref={hostRef} className={styles.arena} />
+      <div ref={hostRef} className={styles.arena} data-arena />
       <section className={styles.panel} aria-live="polite">
         {stage.stage === "scout" && <ScoutPanel {...props} />}
         {stage.stage === "brute" && <BrutePanel {...props} />}
