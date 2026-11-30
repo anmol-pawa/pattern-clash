@@ -2,18 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LANE_LENGTH, TICK_MS } from "@/lib/battle/constants";
 import { replay } from "@/lib/battle/sim";
 import { DEMO_CONFIG, demoScript, demoSeed } from "./demo";
-import {
-  advanceFx,
-  BURST_MS,
-  createFx,
-  HITSTOP_MS,
-  ingest,
-  LABEL_MS,
-  PROJECTILE_MS,
-  projectileT,
-  SHAKE_MS,
-  shakeOffset,
-} from "./fx";
+import { advanceFx, applyImpacts, BURST_MS, createFx, HITSTOP_MS, ingest, LABEL_MS, SHAKE_MS, shakeOffset } from "./fx";
 import { computeLayout, DESIGN_HEIGHT, DESIGN_WIDTH, unitPoint } from "./layout";
 import { advanceRunner, alphaOf, createRunner, queueInput } from "./runner";
 
@@ -49,67 +38,59 @@ describe("layout", () => {
 });
 
 describe("fx", () => {
-  it("a tower hit fires a projectile, shakes the tower and starts hit-stop", () => {
-    const fx = ingest(createFx(), [{ type: "towerHit", tower: "right", check: "sample:0", hp: 66 }], false);
-    expect(fx.projectiles).toHaveLength(1);
-    expect(fx.projectiles[0]).toMatchObject({ target: "right", repelled: false });
+  it("a landed strike shakes the tower and starts hit-stop; a finishing blow bursts a crown", () => {
+    const fx = applyImpacts(createFx(), [{ type: "towerStrike", tower: "right", destroyed: true }], false);
     expect(fx.shakes.right).toBe(SHAKE_MS);
     expect(fx.hitstopMs).toBe(HITSTOP_MS);
+    expect(fx.bursts.map((b) => [b.kind, b.tower, b.side])).toEqual([["crown", "right", "enemy"]]);
   });
 
-  it("a pattern hit reuses the deploy projectile instead of firing twice", () => {
-    const fx = ingest(createFx(), [
-      { type: "deploy", cardId: "hashing", correct: true },
-      { type: "towerHit", tower: "left", check: "pattern", hp: 50 },
-    ], false);
-    expect(fx.projectiles).toHaveLength(1);
-  });
-
-  it("a wrong card's projectile is repelled: it turns back halfway", () => {
-    const fx = ingest(createFx(), [{ type: "deploy", cardId: "bfs", correct: false }], false);
-    const p = fx.projectiles[0];
-    expect(p.repelled).toBe(true);
-    expect(projectileT({ ...p, ageMs: PROJECTILE_MS * 0.25 })).toBeCloseTo(0.25);
-    expect(projectileT({ ...p, ageMs: PROJECTILE_MS * 0.75 })).toBeCloseTo(0.25);
-    expect(projectileT({ ...p, repelled: false, ageMs: PROJECTILE_MS * 2 })).toBe(1);
+  it("a leak strike shakes the player's own tower without hit-stop", () => {
+    const fx = applyImpacts(createFx(), [{ type: "playerStrike", tower: "left", destroyed: false }], false);
+    expect(fx.playerShakes.left).toBe(SHAKE_MS);
+    expect(fx.hitstopMs).toBe(0);
+    expect(applyImpacts(createFx(), [{ type: "playerStrike", tower: "king", destroyed: true }], false).bursts[0]).toMatchObject({ kind: "leak", side: "player" });
   });
 
   it("reduced motion keeps the cues but drops hit-stop and shake and calms bursts", () => {
-    const fx = ingest(createFx(), [
-      { type: "towerHit", tower: "left", check: "complexity", hp: 0 },
-      { type: "towerDestroyed", tower: "left" },
-      { type: "unitCountered", uid: 3, counter: "x" },
+    const fx = applyImpacts(createFx(), [
+      { type: "towerStrike", tower: "left", destroyed: true },
+      { type: "playerStrike", tower: "left", destroyed: false },
+      { type: "counter", uid: 3 },
+      { type: "leak", uid: 4 },
     ], true);
     expect(fx.hitstopMs).toBe(0);
     expect(fx.shakes).toEqual({});
-    expect(fx.projectiles).toHaveLength(1);
-    expect(fx.bursts.map((b) => [b.kind, b.calm])).toEqual([["crown", true], ["counter", true]]);
+    expect(fx.playerShakes).toEqual({});
+    expect(fx.bursts.map((b) => [b.kind, b.calm])).toEqual([["crown", true], ["counter", true], ["leak", true]]);
   });
 
-  it("spawns name their edge case and leaks burst at the unit", () => {
+  it("spawns name their edge case at once; other events wait for their troop", () => {
     const fx = ingest(createFx(), [
       { type: "unitSpawn", uid: 1, kind: "void", lane: "left", label: "empty input" },
+      { type: "towerHit", tower: "left", check: "sample:0", hp: 66 },
       { type: "unitLeak", uid: 1, kind: "void" },
-      { type: "end", crowns: 1 },
-    ], false);
+    ]);
     expect(fx.labels).toEqual([{ uid: 1, text: "empty input", ageMs: 0 }]);
-    expect(fx.bursts[0]).toMatchObject({ kind: "leak", uid: 1, calm: false });
+    expect(fx.bursts).toEqual([]);
+    expect(fx.hitstopMs).toBe(0);
   });
 
   it("ages and expires every effect", () => {
-    let fx = ingest(createFx(), [
-      { type: "towerHit", tower: "king", check: "hidden:basic", hp: 75 },
-      { type: "towerDestroyed", tower: "king" },
-      { type: "unitSpawn", uid: 2, kind: "twin", lane: "right", label: "duplicates" },
+    let fx = applyImpacts(createFx(), [
+      { type: "towerStrike", tower: "king", destroyed: true },
+      { type: "playerStrike", tower: "right", destroyed: false },
     ], false);
+    fx = ingest(fx, [{ type: "unitSpawn", uid: 2, kind: "twin", lane: "right", label: "duplicates" }]);
     fx = advanceFx(fx, 100);
     expect(fx.hitstopMs).toBe(0);
     expect(fx.shakes.king).toBe(SHAKE_MS - 100);
-    fx = advanceFx(fx, Math.max(BURST_MS, LABEL_MS, SHAKE_MS, PROJECTILE_MS));
-    expect(fx.projectiles).toEqual([]);
+    expect(fx.playerShakes.right).toBe(SHAKE_MS - 100);
+    fx = advanceFx(fx, Math.max(BURST_MS, LABEL_MS, SHAKE_MS));
     expect(fx.bursts).toEqual([]);
     expect(fx.labels).toEqual([]);
     expect(fx.shakes).toEqual({});
+    expect(fx.playerShakes).toEqual({});
     expect(advanceFx(fx, -10).hitstopMs).toBe(0);
   });
 
@@ -131,16 +112,26 @@ describe("runner", () => {
     expect(r.prev.tick).toBe(0);
   });
 
-  it("freezes the sim during hit-stop but keeps effects ageing", () => {
+  it("a hit sends a troop; when its strike lands the sim freezes for hit-stop while effects age", () => {
     let r = createRunner(DEMO_CONFIG, demoSeed(), [{ tick: 0, input: { type: "sample", index: 0, passed: true } }], false);
     r = advanceRunner(r, TICK_MS * 3);
-    expect(r.curr.tick).toBe(1);
+    expect(r.troops.troops).toHaveLength(1);
+    expect(r.troops.shownHp.right).toBe(100);
+    expect(r.fx.hitstopMs).toBe(0);
+    // March the troop up the lane and through its strike, a frame at a time.
+    let frames = 0;
+    while (r.fx.hitstopMs === 0 && frames < 400) {
+      r = advanceRunner(r, 16);
+      frames += 1;
+    }
     expect(r.fx.hitstopMs).toBe(HITSTOP_MS);
+    expect(r.troops.shownHp.right).toBe(r.curr.towers.right.hp);
+    const tick = r.curr.tick;
     const frozen = advanceRunner(r, 16);
-    expect(frozen.curr.tick).toBe(1);
+    expect(frozen.curr.tick).toBe(tick);
     expect(frozen.fx.hitstopMs).toBe(HITSTOP_MS - 16);
     const resumed = advanceRunner(advanceRunner(frozen, 50), TICK_MS);
-    expect(resumed.curr.tick).toBeGreaterThan(1);
+    expect(resumed.curr.tick).toBeGreaterThan(tick);
   });
 
   it("live inputs land on the next tick", () => {
