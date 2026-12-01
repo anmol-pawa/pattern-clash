@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "\"Later and strictly smaller\" over every pair of positions is a count of out-of-order pairs (inversions)",
+    "n reaches 200,000 with no promise about the order, so any O(n²) or O(n + answer) method is too slow",
+    "Splitting the list in half turns the hard part into pairs that cross the middle, and those are easy to count once each half is sorted"
+  ],
+  "misleadingCues": [
+    "\"Sort the fleet\" suggests std::sort, but sorting alone throws away the order the count depends on",
+    "Insertion sort counted the swaps on the drift shelf, but with no drift limit its work equals the answer, which can be 2 × 10¹⁰"
+  ],
+  "cards": ["divide-conquer", "sorting"],
+  "threats": [
+    "Boats with equal paces, where the merge must not count a passing",
+    "A count beyond two billion that a 32-bit tally wraps",
+    "A single boat, where the halving has to stop",
+    "A full fleet of 200,000 in reverse order"
+  ]
+}

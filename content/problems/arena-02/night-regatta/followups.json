@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Only count a passing when the later boat is more than twice as fast: times[i] > 2 · times[j].",
+    "changedConstraint": "pairs with times[i] > 2 · times[j]",
+    "newApproach": "Keep the merge sort, but count in a separate sweep before merging: with both halves sorted, walk a pointer through the left half for each right boat (it only moves forward), comparing in long long so 2 · times[j] cannot overflow. Then merge as usual",
+    "newComplexity": "O(n log n) time, O(n) extra space",
+    "options": [
+      "A two-pointer count over the two sorted halves before each merge, with the doubled pace in long long",
+      "Add mid − i during the merge exactly as before",
+      "Sort once and binary search each boat in the whole array"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "For every boat, report how many boats that left later end up passing it, not just the total.",
+    "changedConstraint": "a count per boat",
+    "newApproach": "Merge sort (index, pace) pairs. When a left-half boat is placed, every right-half boat already placed before it was strictly faster and left later, so add j − mid to that boat's own counter",
+    "newComplexity": "O(n log n) time, O(n) extra space",
+    "options": [
+      "Merge sort indices and add the number of right boats already placed when each left boat is placed",
+      "Run the total count n times, once without each boat",
+      "Count each boat's passings with a hash map of paces"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Boats now join the race one by one over the night and the harbour master wants the running total after every launch.",
+    "changedConstraint": "online: answer after each new boat",
+    "newApproach": "Compress the paces to ranks, then keep a Fenwick tree of the paces seen so far. Each new boat passes the boats already launched that are strictly slower: the number seen minus the prefix count up to its own rank",
+    "newComplexity": "O(n log n) time in all, O(n) space",
+    "options": [
+      "A Fenwick tree over compressed paces, one query and one update per launch",
+      "Re-run the merge sort after every launch",
+      "Keep the launched boats in a sorted vector and insert each one"
+    ],
+    "answer": 0
+  }
+]

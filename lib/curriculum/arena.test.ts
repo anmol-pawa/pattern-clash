@@ -47,7 +47,7 @@ describe("openArenas", () => {
     const open = openArenas(index as IndexRow[], packageRefs());
     expect(open.map((v) => v.arena)).toEqual([1, 2, 3]);
     expect(open[0].battles.map((b) => b.slug)).toEqual(["kite-loom", "mirror-plate", "tile-yard", "echo-lock", "drill-ranks", "stair-herald", "relay-lanterns", "tide-motto", "moss-rings", "flag-ledger", "gate-tally"]);
-    expect(open[1].battles.map((b) => b.slug)).toEqual(["drift-shelf"]);
+    expect(open[1].battles.map((b) => b.slug)).toEqual(["drift-shelf", "night-regatta"]);
   });
 });
 
