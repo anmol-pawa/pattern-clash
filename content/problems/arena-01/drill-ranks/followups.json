@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Now there are 10⁵ squads, each up to 10⁶ recruits, and you only need to say which are stubborn. Is √n per squad still the best plan?",
+    "changedConstraint": "many queries on a small range",
+    "newApproach": "Sieve once: mark the multiples of every prime up to √10⁶ as not stubborn (sieve of Eratosthenes), then answer each squad with one lookup",
+    "newComplexity": "O(M log log M) once for M = 10⁶, then O(1) per squad, instead of O(q · √M)",
+    "options": [
+      "Build a sieve up to 10⁶ once and look each squad up",
+      "Keep trial division: 10⁵ · 10³ steps is the best possible",
+      "Binary search for each squad in a list of primes typed by hand"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Squads may now reach 10¹⁸ recruits. What changes?",
+    "changedConstraint": "n up to 10¹⁸",
+    "newApproach": "Use long long and keep the i <= n / i loop form, because i * i overflows near the top. √10¹⁸ is 10⁹ steps, too slow for one squad, so for the stubborn flag switch to a deterministic Miller-Rabin test with 128-bit multiplication, and factor with Pollard's rho when you need the widths",
+    "newComplexity": "About O(log³ n) for the primality test; Pollard's rho takes roughly O(n^(1/4)) per factor in practice",
+    "options": [
+      "Widen to long long, test primality with Miller-Rabin, factor with Pollard's rho",
+      "Keep int: the widths are never larger than √n",
+      "Loop i to √n in double precision"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "You only need how many formations each squad has, not the list. Can you count without listing?",
+    "changedConstraint": "count the widths only",
+    "newApproach": "Factor n = p₁^a₁ · … · pₖ^aₖ by trial division up to √n. The number of widths is (a₁ + 1)(a₂ + 1)…(aₖ + 1), because a width picks an exponent from 0 to aᵢ for each prime",
+    "newComplexity": "Still O(√n) to factor, but O(log n) extra space instead of a list of d(n) widths",
+    "options": [
+      "Factor n and multiply (exponent + 1) over its primes",
+      "Return √n, the length of the walk",
+      "Count the primes below n"
+    ],
+    "answer": 0
+  }
+]

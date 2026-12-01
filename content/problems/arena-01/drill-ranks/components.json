@@ -1,0 +1,148 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-scan",
+        "title": "Try every width from 1 to n",
+        "lines": [
+          "vector<vector<int>> plans;",
+          "for (const int n : squads) {",
+          "    vector<int> widths;",
+          "    for (int w = 1; w <= n; ++w) {",
+          "        if (n % w == 0) widths.push_back(w);",
+          "    }"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does this list come out in increasing order with no sort?",
+          "options": [
+            "w only grows, and a width is kept the moment it is tested",
+            "push_back keeps a vector sorted",
+            "Widths of a number are always found in increasing order by any method"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting w at 2 drops the single-rank formation, width 1."
+      },
+      {
+        "id": "brute-report",
+        "title": "Flag stubborn squads and report",
+        "lines": [
+          "    vector<int> plan = {widths.size() == 2 ? 1 : 0};",
+          "    plan.insert(plan.end(), widths.begin(), widths.end());",
+          "    plans.push_back(plan);",
+          "}",
+          "return plans;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is \"exactly two widths\" the stubborn test?",
+          "options": [
+            "Every squad of 2 or more has the widths 1 and n; stubborn means it has no others, and a squad of 1 has only one width",
+            "Stubborn squads always have an even number of recruits",
+            "Two is the number of ranks in every formation"
+          ],
+          "answer": 0
+        },
+        "mistake": "Testing \"at most two widths\" calls a lone recruit stubborn."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "plan-slots",
+        "title": "One plan per squad",
+        "lines": ["vector<vector<int>> plans;", "plans.reserve(squads.size());", "for (const int n : squads) {"],
+        "edge": false,
+        "why": {
+          "prompt": "What does reserve buy here?",
+          "options": [
+            "One allocation up front instead of repeated growth while the plans are pushed",
+            "It fills every plan with zeros",
+            "It sorts the plans as they arrive"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing plans[i] after reserve is undefined: reserve allocates but creates no elements."
+      },
+      {
+        "id": "two-halves",
+        "title": "Keep the small and large widths apart",
+        "lines": ["    vector<int> small;  // widths up to sqrt(n), increasing", "    vector<int> large;  // their partners n / i, decreasing"],
+        "edge": false,
+        "why": {
+          "prompt": "Why two lists instead of one?",
+          "options": [
+            "The small widths arrive increasing and their partners arrive decreasing, so each list is sorted on its own and joining them needs no sort",
+            "One vector cannot hold more than √n values",
+            "The large widths are only needed for the stubborn test"
+          ],
+          "answer": 0
+        },
+        "mistake": "Pushing i and n / i into one list leaves 12 as 1, 12, 2, 6, 3, 4."
+      },
+      {
+        "id": "pair-walk",
+        "title": "Walk i up to the square root",
+        "lines": [
+          "    for (int i = 1; i <= n / i; ++i) {  // i * i <= n without overflow",
+          "        if (n % i != 0) continue;",
+          "        small.push_back(i);",
+          "        if (i != n / i) large.push_back(n / i);",
+          "    }"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why is i != n / i checked before adding the partner?",
+          "options": [
+            "For a perfect square the root pairs with itself, and 6 ranks of 6 must be listed once",
+            "It skips widths that are prime",
+            "It stops i from passing the square root"
+          ],
+          "answer": 0
+        },
+        "mistake": "Always adding the partner lists 6 twice for a squad of 36."
+      },
+      {
+        "id": "stubborn-check",
+        "title": "Count widths, flag stubborn",
+        "lines": [
+          "    const int widths = (int)(small.size() + large.size());",
+          "    vector<int> plan = {widths == 2 ? 1 : 0};  // 1 has one width: not stubborn"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why test the count instead of trial-dividing n again?",
+          "options": [
+            "The walk already found every width, so the count is free; a second trial division up to n costs a billion steps for a large prime",
+            "Trial division is wrong for even squads",
+            "The count is only right for squads below √n"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing widths <= 2 makes a squad of 1 stubborn."
+      },
+      {
+        "id": "merge-halves",
+        "title": "Join the halves in order",
+        "lines": [
+          "    plan.insert(plan.end(), small.begin(), small.end());",
+          "    plan.insert(plan.end(), large.rbegin(), large.rend());  // reversed: increasing",
+          "    plans.push_back(plan);",
+          "}",
+          "return plans;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why read the large half with rbegin and rend?",
+          "options": [
+            "Its partners were found from largest to smallest, so reading it backwards continues the increasing order after the small half",
+            "rbegin skips the root of a perfect square",
+            "The large half must be sorted with std::sort first"
+          ],
+          "answer": 0
+        },
+        "mistake": "Appending the large half forwards prints 12, 6, 4 after 1, 2, 3."
+      }
+    ]
+  }
+}
