@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The interviewer asks for the lantern total in O(1). What do you write?",
+    "changedConstraint": "constant time for the total",
+    "newApproach": "Use the closed form n(n + 1) / 2, computed in 64 bits. Pairing the first runner with the last, the second with the second-to-last, and so on gives n / 2 pairs of n + 1 lanterns",
+    "newComplexity": "O(1) time and space",
+    "options": [
+      "n(n + 1) / 2 in long long",
+      "Recurse on halves of the relay",
+      "n² / 2 rounded down"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The relay grows to 10⁶ runners. Does one call per runner still work?",
+    "changedConstraint": "n up to 10⁶",
+    "newApproach": "Not safely: a million nested frames can overflow a typical 1 to 8 MB stack. Carry the total and the product in a loop instead; the loop is the parameterised recursion with its argument turned into a variable",
+    "newComplexity": "O(n) time, O(1) extra space",
+    "options": [
+      "Turn both recursions into loops that update a variable",
+      "Keep the recursion: the modulo keeps the frames small",
+      "Split the relay into halves and recurse on each"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Now 10⁵ different relays arrive, each asking for n! mod 1,000,000,007 with n up to 10⁶. What changes?",
+    "changedConstraint": "many queries",
+    "newApproach": "Precompute fact[0..10⁶] once, with fact[k] = fact[k − 1] × k mod p, then answer each relay with one lookup",
+    "newComplexity": "O(max n) to build, O(1) per query, O(max n) memory",
+    "options": [
+      "Build a factorial table once and look each answer up",
+      "Recompute each factorial from scratch",
+      "Cache only the largest factorial asked for"
+    ],
+    "answer": 0
+  }
+]

@@ -1,0 +1,155 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-count",
+        "title": "Count lanterns one by one",
+        "lines": [
+          "const long long MOD = 1000000007LL;",
+          "long long lanterns = 0;",
+          "for (int runner = 1; runner <= n; ++runner) {",
+          "    for (int lit = 0; lit < runner; ++lit) ++lanterns;  // one lantern at a time",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the inner loop run runner times?",
+          "options": [
+            "Runner k carries k lanterns, and this version adds them one at a time",
+            "The inner loop sorts the lanterns",
+            "It multiplies the runner numbers together"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting the inner loop at 1 while keeping lit < runner drops one lantern per runner."
+      },
+      {
+        "id": "brute-orders",
+        "title": "Multiply the orders in a loop",
+        "lines": [
+          "long long orders = 1;",
+          "for (int k = 2; k <= n; ++k) orders = orders * k % MOD;",
+          "return {lanterns, orders};"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why reduce modulo MOD after every multiplication instead of once at the end?",
+          "options": [
+            "n! for 2,000 runners has thousands of digits; reducing each step keeps every value below the modulus",
+            "The modulo makes the loop faster",
+            "The answer is the same either way, so it does not matter"
+          ],
+          "answer": 0
+        },
+        "mistake": "Reducing only at the end overflows long long as soon as n passes 20."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "tally",
+        "title": "Modulus and the tally",
+        "lines": ["const long long MOD = 1000000007LL;", "long long lanterns = 0;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why is the modulus a long long constant?",
+          "options": [
+            "The orders are multiplied in 64 bits, so the modulus should already be 64-bit and never change",
+            "1,000,000,007 does not fit in an int",
+            "Constants make the recursion shallower"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing the modulus as 1e9 + 7 makes it a double, and % does not compile with a double operand."
+      },
+      {
+        "id": "carry-base",
+        "title": "Hand the total out at the end",
+        "lines": [
+          "function<void(int, long long)> carry = [&](int runner, long long total) {",
+          "    if (runner == 0) { lanterns = total; return; }  // every runner has added their lanterns"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does the carry stop at runner 0 and not runner 1?",
+          "options": [
+            "Runner 1 still has a lantern to add; only after them is the total complete",
+            "Runner 0 carries the most lanterns",
+            "Stopping at 1 would recurse forever"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping at runner == 1 writes the total out before runner 1 adds their lantern: every answer is one short."
+      },
+      {
+        "id": "carry-step",
+        "title": "Carry the total down",
+        "lines": ["    carry(runner - 1, total + runner);", "};", "carry(n, 0);"],
+        "edge": false,
+        "why": {
+          "prompt": "What does the total argument hold when the call for runner r begins?",
+          "options": [
+            "The lanterns of runners r + 1 through n, already added on the way down",
+            "The lanterns of runners 1 through r",
+            "The number of calls still to come"
+          ],
+          "answer": 0
+        },
+        "mistake": "Calling carry(runner - 1, total) forgets to add this runner's lanterns, so the total stays 0."
+      },
+      {
+        "id": "orders-base",
+        "title": "No runners, one order",
+        "lines": [
+          "function<long long(int)> orders = [&](int k) -> long long {",
+          "    if (k == 0) return 1;  // exactly one way to line up no runners"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does the base case return 1 and not 0?",
+          "options": [
+            "There is exactly one way to line up nobody, and 1 leaves every product above it unchanged",
+            "0! is undefined, so any value works",
+            "Returning 0 would recurse forever"
+          ],
+          "answer": 0
+        },
+        "mistake": "Returning 0 for no runners multiplies every answer by 0."
+      },
+      {
+        "id": "orders-step",
+        "title": "Build the orders on the way back",
+        "lines": [
+          "    return k * orders(k - 1) % MOD;  // k < 2^11 and the rest < 2^30: the product fits in 64 bits",
+          "};"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why must the product be computed in 64 bits?",
+          "options": [
+            "The smaller answer can be close to 10⁹ and k up to 2,000, so the product can reach about 2 × 10¹², past 32 bits",
+            "The modulo only works on long long",
+            "Recursion requires 64-bit return values"
+          ],
+          "answer": 0
+        },
+        "mistake": "Returning int (or unsigned) wraps k × rest past 2³² before the modulo, from 13 runners on."
+      },
+      {
+        "id": "answer",
+        "title": "Report both counts",
+        "lines": ["return {lanterns, orders(n)};"],
+        "edge": false,
+        "why": {
+          "prompt": "When is lanterns filled in?",
+          "options": [
+            "By the last carry call, before orders(n) runs, because carry(n, 0) has already returned",
+            "Only when orders(n) reaches its base case",
+            "It is never changed after it is set to 0"
+          ],
+          "answer": 0
+        },
+        "mistake": "Returning before calling carry(n, 0) reports 0 lanterns."
+      }
+    ]
+  }
+}

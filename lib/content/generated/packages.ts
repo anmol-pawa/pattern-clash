@@ -16,27 +16,30 @@ import followups3 from "@/content/problems/arena-01/gate-tally/followups.json" w
 import { meta as meta4 } from "@/content/problems/arena-01/mirror-plate/meta";
 import components4 from "@/content/problems/arena-01/mirror-plate/components.json" with { type: "json" };
 import followups4 from "@/content/problems/arena-01/mirror-plate/followups.json" with { type: "json" };
-import { meta as meta5 } from "@/content/problems/arena-01/stair-herald/meta";
-import components5 from "@/content/problems/arena-01/stair-herald/components.json" with { type: "json" };
-import followups5 from "@/content/problems/arena-01/stair-herald/followups.json" with { type: "json" };
-import { meta as meta6 } from "@/content/problems/arena-01/tile-yard/meta";
-import components6 from "@/content/problems/arena-01/tile-yard/components.json" with { type: "json" };
-import followups6 from "@/content/problems/arena-01/tile-yard/followups.json" with { type: "json" };
-import { meta as meta7 } from "@/content/problems/arena-03/beacon-bands/meta";
-import components7 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
-import followups7 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
-import { meta as meta8 } from "@/content/problems/arena-03/empty-slots-last/meta";
-import components8 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
-import followups8 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
-import { meta as meta9 } from "@/content/problems/arena-03/highest-reading/meta";
-import components9 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
-import followups9 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
-import { meta as meta10 } from "@/content/problems/arena-03/pair-to-target/meta";
-import components10 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
-import followups10 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
-import { meta as meta11 } from "@/content/problems/arena-03/richest-run/meta";
-import components11 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
-import followups11 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
+import { meta as meta5 } from "@/content/problems/arena-01/relay-lanterns/meta";
+import components5 from "@/content/problems/arena-01/relay-lanterns/components.json" with { type: "json" };
+import followups5 from "@/content/problems/arena-01/relay-lanterns/followups.json" with { type: "json" };
+import { meta as meta6 } from "@/content/problems/arena-01/stair-herald/meta";
+import components6 from "@/content/problems/arena-01/stair-herald/components.json" with { type: "json" };
+import followups6 from "@/content/problems/arena-01/stair-herald/followups.json" with { type: "json" };
+import { meta as meta7 } from "@/content/problems/arena-01/tile-yard/meta";
+import components7 from "@/content/problems/arena-01/tile-yard/components.json" with { type: "json" };
+import followups7 from "@/content/problems/arena-01/tile-yard/followups.json" with { type: "json" };
+import { meta as meta8 } from "@/content/problems/arena-03/beacon-bands/meta";
+import components8 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
+import followups8 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
+import { meta as meta9 } from "@/content/problems/arena-03/empty-slots-last/meta";
+import components9 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
+import followups9 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
+import { meta as meta10 } from "@/content/problems/arena-03/highest-reading/meta";
+import components10 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
+import followups10 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
+import { meta as meta11 } from "@/content/problems/arena-03/pair-to-target/meta";
+import components11 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
+import followups11 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
+import { meta as meta12 } from "@/content/problems/arena-03/richest-run/meta";
+import components12 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
+import followups12 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -80,58 +83,66 @@ export const PACKAGES: readonly RawPackage[] = [
     explainMd: "Every question here is about the decimal digits, and modulo ten gives me the last digit while dividing by ten drops it, so one loop walks the digits from right to left, which is the order the mirror needs. First I copy x into a long long, because negating INT_MIN in an int overflows, and I remember the sign and the absolute value. Then a do-while loop, so that zero still counts as one digit, pushes each peeled digit onto the end of the reversed value and counts it. I put the sign back and show zero if the mirror leaves the 32-bit range, which only a ten-digit reading can do. The reading is the same both ways only if it is non-negative and equal to its reversal. The loop runs once per digit, so the time is O(log |x|) and the extra space is O(1).\n",
   },
   {
-    dir: "arena-01/stair-herald",
+    dir: "arena-01/relay-lanterns",
     meta: meta5,
     components: components5,
     followups: followups5,
+    problemMd: "# Relay Lanterns\n\nA night relay has `n` runners, numbered `1` to `n`. Runner `k` carries `k` lanterns, so runner 1 carries one, runner 2 carries two, and so on. Before the race the organiser needs two numbers: how many lanterns the whole relay carries, and how many different orders the `n` runners could start in. The second number grows very fast, so report it modulo `1,000,000,007`.\n\nReturn both numbers as a list: the lantern total first, then the number of starting orders modulo `1,000,000,007`.\n\nThis battle drills the two shapes of recursion. Build the lantern total by carrying a running total down through the calls as an argument, and build the number of orders by having each call return its own answer, made from the answer for one runner fewer.\n",
+    explainMd: "I build both numbers one runner per call, in the two styles of recursion. For the lanterns I pass a running total down as an argument: the call for runner r adds r and hands the rest to runner r minus one, and when the runner number reaches zero every lantern has been added, so that call stores the total. For the orders, each call returns its own answer: no runners can line up in exactly one way, and k runners can line up in k times the orders for k minus one runners, because any of them can go first. I take the remainder modulo one billion and seven after every multiplication and multiply in 64 bits, since the remainder times k does not fit in 32 bits. Each recursion makes n plus one calls with constant work, so it is O(n) time, and each is n plus one frames deep, so O(n) extra space for the stack.\n",
+  },
+  {
+    dir: "arena-01/stair-herald",
+    meta: meta6,
+    components: components6,
+    followups: followups6,
     problemMd: "# Stair Herald\n\nA watchtower has a spiral stair of `n` steps, numbered `1` at the bottom to `n` at the top. Each evening a herald climbs it and calls out the number of every step as their foot lands on it. At the top they turn around and walk back down, calling every step again as they leave it, so the top step is called first on the way down.\n\nReturn two call lists: the calls made on the way up, then the calls made on the way down. Each list holds exactly `n` calls.\n\nThis battle drills recursion: think of each step as one call that hands the rest of the stair to the next call. A plain loop also passes the tests, but the Build stage asks you to write the recursive version, where the only difference between the two lists is whether a step is called before or after the inner call.\n",
     explainMd: "I treat each step as one recursive call. The call for a step returns at once if the step is past the top; otherwise it records the step on the way-up list, calls itself for the next step, and after that call returns it records the step on the way-down list. Work before the inner call happens in increasing order, because the calls are made from the bottom up. Work after it happens as the stack unwinds, and the top call finishes first, so that list comes out in decreasing order. I start with a call for step 1, so step 0 is never called and step n is the last one recorded on the way up. Each step costs one call and two pushes, so it is O(n) time, and the stack holds n plus one frames, so O(n) extra space beyond the output.\n",
   },
   {
     dir: "arena-01/tile-yard",
-    meta: meta6,
-    components: components6,
-    followups: followups6,
+    meta: meta7,
+    components: components7,
+    followups: followups7,
     problemMd: "# Tile Yard\n\nA stonemason is paving q rectangular courtyards. Yard `i` measures `widths[i]` by `heights[i]` metres, both whole numbers.\n\nEach yard is paved with identical square tiles whose side is a whole number of metres. The tiles must cover the yard exactly: no gaps, no overlaps, and no tile may be cut. Bigger tiles mean fewer joints, so the mason always picks the largest side that works.\n\nFor every yard, report two numbers: the side of the largest tile that paves it exactly, and how many of those tiles the yard needs.\n\nReturn one `[side, tiles]` pair per yard, in the order the yards are given. The tile count can be far larger than a 32-bit integer holds.\n",
     explainMd: "A square tile paves a wall without cuts exactly when its side divides the wall's length, so the best tile for a yard is the greatest common divisor of its two walls. Trying sides from the shorter wall downwards works but can take a billion steps for two coprime walls, so I use Euclid's algorithm instead: any number that divides a and b also divides a mod b, and the other way round, so I keep replacing the pair a, b with b, a mod b until b is zero, and a is the answer. Two steps at least halve the larger value, so that takes O(log min(w, h)) steps per yard. The tile count is the width over the side times the height over the side, and that product can reach about ten to the eighteenth, so I cast one factor to long long before multiplying. Over q yards the time is O(q log min(w, h)) and the extra space beyond the output is O(1).\n",
   },
   {
     dir: "arena-03/beacon-bands",
-    meta: meta7,
-    components: components7,
-    followups: followups7,
+    meta: meta8,
+    components: components8,
+    followups: followups8,
     problemMd: "# Beacon Bands\n\nA signal ridge carries a row of beacons, given as the array `beacons`. Each beacon glows in one of three colours, written as `0`, `1` or `2`. Regroup the row in place so that every `0` comes first, then every `1`, then every `2`.\n\nThe function returns nothing: the judge reads `beacons` after the call. Calling a general-purpose sort is not the point here; try to finish in a single pass over the row with a constant amount of extra memory.\n",
     explainMd: "I keep three markers. Everything before low is a 0, everything from low up to mid is a 1, everything after high is a 2, and the window from mid to high has not been read yet. I read the beacon at mid. If it is a 0, I swap it with the beacon at low and move both forward, since what comes back from low was already read: a 1, or the same 0 when low equals mid. If it is a 1, I just move mid forward. If it is a 2, I swap it with the beacon at high and move high back, but mid stays, because the beacon that came in from the back has not been read. The loop runs while mid is at most high, so even the last unread beacon gets classified. Each step shrinks the unread window by one, so it is a single O(n) pass, and I store only three indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/empty-slots-last",
-    meta: meta8,
-    components: components8,
-    followups: followups8,
+    meta: meta9,
+    components: components9,
+    followups: followups9,
     problemMd: "# Empty Slots Last\n\nA warehouse shelf is a row of slots, given as the array `slots`. A slot holding a parcel carries that parcel's non-zero tag (tags can be negative), and an empty slot holds `0`. Rearrange the shelf in place so that every parcel sits before every empty slot, with the parcels still in the order they had.\n\nThe function returns nothing: the judge reads `slots` after the call. Try to use only a constant amount of extra memory.\n",
     explainMd: "I use two indices on the same array. A read index walks every slot once, and a write index marks where the next parcel should go. Whenever the read index meets a non-zero tag, I copy it to the write index and advance the write index, so the parcels land at the front in the order I met them. The write index can never pass the read index, which means I only overwrite slots I have already read. When the pass ends, the positions from the write index to the end still hold stale values, so I fill them with zeros; without that step the old tags would stay at the back. Each slot is read once and written at most once, so the time is O(n), and I store only the two indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/highest-reading",
-    meta: meta9,
-    components: components9,
-    followups: followups9,
+    meta: meta10,
+    components: components10,
+    followups: followups10,
     problemMd: "# Highest Reading\n\nA weather probe logs one integer reading per minute into the array `readings`. Return the highest reading in the log.\n\nThe log holds at least one reading. Readings can be negative, and the same value can appear more than once.\n",
     explainMd: "I keep one variable, the highest reading seen so far, and start it at the first reading rather than at zero, because every reading could be negative and zero might never appear in the log. Then I walk the rest of the array, all the way to the last position, and replace the best whenever a reading is larger. The invariant is that after each step the variable holds the maximum of everything visited, so at the end it holds the maximum of the whole log. Each reading is compared once, so the time is O(n), and I store only that one value and an index, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/pair-to-target",
-    meta: meta10,
-    components: components10,
-    followups: followups10,
+    meta: meta11,
+    components: components11,
+    followups: followups11,
     problemMd: "# Pair to Target\n\nYou are given an integer array `nums` and an integer `target`. Exactly two different positions hold values that add up to `target`. Return those two positions, smaller index first.\n\nPositions start at 0. The same position may not be used twice, but two different positions may hold equal values.\n",
     explainMd: "I scan the array once. For each value, the partner it needs is target minus that value, so instead of searching for it I look it up. I keep a hash map from values I have already passed to their positions. If the partner is in the map, its position and the current one are the answer, and the stored position is always the smaller. Otherwise I record the current value and move on. I check before I insert, so an element never pairs with itself, while two equal values at different positions still match. Each step is one average constant-time lookup plus one insert, so the time is O(n), and the map holds at most n entries, so the space is O(n).\n",
   },
   {
     dir: "arena-03/richest-run",
-    meta: meta11,
-    components: components11,
-    followups: followups11,
+    meta: meta12,
+    components: components12,
+    followups: followups12,
     problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
     explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
   },
