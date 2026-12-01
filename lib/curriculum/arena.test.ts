@@ -43,10 +43,11 @@ describe("openArenas", () => {
     expect(openArenas([row({})], [pkg({ arena: 9 })])).toEqual([]);
   });
 
-  it("opens Arena 1 and Arena 3 for the shipped packages", () => {
+  it("opens Arenas 1, 2 and 3 for the shipped packages", () => {
     const open = openArenas(index as IndexRow[], packageRefs());
-    expect(open.map((v) => v.arena)).toEqual([1, 3]);
+    expect(open.map((v) => v.arena)).toEqual([1, 2, 3]);
     expect(open[0].battles.map((b) => b.slug)).toEqual(["kite-loom", "mirror-plate", "tile-yard", "echo-lock", "drill-ranks", "stair-herald", "relay-lanterns", "tide-motto", "moss-rings", "flag-ledger", "gate-tally"]);
+    expect(open[1].battles.map((b) => b.slug)).toEqual(["drift-shelf"]);
   });
 });
 

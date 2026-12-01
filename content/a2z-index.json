@@ -316,8 +316,8 @@
   "sheetTitle": "Selection Sort",
   "kind": "problem",
   "arena": 2,
-  "slug": null,
-  "status": "todo"
+  "slug": "drift-shelf",
+  "status": "shipped"
  },
  {
   "sheetNo": 33,
@@ -326,8 +326,8 @@
   "sheetTitle": "Bubble Sort",
   "kind": "problem",
   "arena": 2,
-  "slug": null,
-  "status": "todo"
+  "slug": "drift-shelf",
+  "status": "shipped"
  },
  {
   "sheetNo": 34,
@@ -336,8 +336,8 @@
   "sheetTitle": "Insertion Sort",
   "kind": "problem",
   "arena": 2,
-  "slug": null,
-  "status": "todo"
+  "slug": "drift-shelf",
+  "status": "shipped"
  },
  {
   "sheetNo": 35,

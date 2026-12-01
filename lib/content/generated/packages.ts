@@ -34,21 +34,24 @@ import followups9 from "@/content/problems/arena-01/tide-motto/followups.json" w
 import { meta as meta10 } from "@/content/problems/arena-01/tile-yard/meta";
 import components10 from "@/content/problems/arena-01/tile-yard/components.json" with { type: "json" };
 import followups10 from "@/content/problems/arena-01/tile-yard/followups.json" with { type: "json" };
-import { meta as meta11 } from "@/content/problems/arena-03/beacon-bands/meta";
-import components11 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
-import followups11 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
-import { meta as meta12 } from "@/content/problems/arena-03/empty-slots-last/meta";
-import components12 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
-import followups12 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
-import { meta as meta13 } from "@/content/problems/arena-03/highest-reading/meta";
-import components13 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
-import followups13 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
-import { meta as meta14 } from "@/content/problems/arena-03/pair-to-target/meta";
-import components14 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
-import followups14 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
-import { meta as meta15 } from "@/content/problems/arena-03/richest-run/meta";
-import components15 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
-import followups15 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
+import { meta as meta11 } from "@/content/problems/arena-02/drift-shelf/meta";
+import components11 from "@/content/problems/arena-02/drift-shelf/components.json" with { type: "json" };
+import followups11 from "@/content/problems/arena-02/drift-shelf/followups.json" with { type: "json" };
+import { meta as meta12 } from "@/content/problems/arena-03/beacon-bands/meta";
+import components12 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
+import followups12 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
+import { meta as meta13 } from "@/content/problems/arena-03/empty-slots-last/meta";
+import components13 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
+import followups13 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
+import { meta as meta14 } from "@/content/problems/arena-03/highest-reading/meta";
+import components14 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
+import followups14 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
+import { meta as meta15 } from "@/content/problems/arena-03/pair-to-target/meta";
+import components15 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
+import followups15 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
+import { meta as meta16 } from "@/content/problems/arena-03/richest-run/meta";
+import components16 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
+import followups16 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -140,42 +143,50 @@ export const PACKAGES: readonly RawPackage[] = [
     explainMd: "A square tile paves a wall without cuts exactly when its side divides the wall's length, so the best tile for a yard is the greatest common divisor of its two walls. Trying sides from the shorter wall downwards works but can take a billion steps for two coprime walls, so I use Euclid's algorithm instead: any number that divides a and b also divides a mod b, and the other way round, so I keep replacing the pair a, b with b, a mod b until b is zero, and a is the answer. Two steps at least halve the larger value, so that takes O(log min(w, h)) steps per yard. The tile count is the width over the side times the height over the side, and that product can reach about ten to the eighteenth, so I cast one factor to long long before multiplying. Over q yards the time is O(q log min(w, h)) and the extra space beyond the output is O(1).\n",
   },
   {
-    dir: "arena-03/beacon-bands",
+    dir: "arena-02/drift-shelf",
     meta: meta11,
     components: components11,
     followups: followups11,
+    problemMd: "# Drift Shelf\n\nA library shelf holds `n` books, each with a different catalogue number. They belong in increasing order from left to right, but a dusting crew put them back carelessly: every book ended up at most `k` slots from the slot it belongs in.\n\nThe only move the librarian trusts is lifting two neighbouring books and swapping them. Return the fewest neighbour swaps that put the whole shelf in order.\n\nThe shelf can be long, but the drift is small. This battle drills the three elementary sorts side by side: which one does the least work when the input is already nearly in order, and why does that one's work equal the answer?\n",
+    explainMd: "The key fact is that swapping two neighbouring books that are out of order fixes exactly one out-of-order pair and breaks none, so the fewest swaps is the number of pairs where an earlier book has a larger number than a later one. I count those with insertion sort. For each book from the second one on, I lift it and slide every larger book before it one slot to the right, adding one to a long long counter per slide, because each slide is one neighbour swap. Then I drop the book into the gap. Every book drifted at most k slots, so it is out of order with at most two k others, and each slide loop stops within about two k steps. That makes the whole pass O(n times k) time, and O(1) extra space because it sorts the shelf in place. Comparing every pair would also be correct, but it is O(n squared) and ignores the drift promise.\n",
+  },
+  {
+    dir: "arena-03/beacon-bands",
+    meta: meta12,
+    components: components12,
+    followups: followups12,
     problemMd: "# Beacon Bands\n\nA signal ridge carries a row of beacons, given as the array `beacons`. Each beacon glows in one of three colours, written as `0`, `1` or `2`. Regroup the row in place so that every `0` comes first, then every `1`, then every `2`.\n\nThe function returns nothing: the judge reads `beacons` after the call. Calling a general-purpose sort is not the point here; try to finish in a single pass over the row with a constant amount of extra memory.\n",
     explainMd: "I keep three markers. Everything before low is a 0, everything from low up to mid is a 1, everything after high is a 2, and the window from mid to high has not been read yet. I read the beacon at mid. If it is a 0, I swap it with the beacon at low and move both forward, since what comes back from low was already read: a 1, or the same 0 when low equals mid. If it is a 1, I just move mid forward. If it is a 2, I swap it with the beacon at high and move high back, but mid stays, because the beacon that came in from the back has not been read. The loop runs while mid is at most high, so even the last unread beacon gets classified. Each step shrinks the unread window by one, so it is a single O(n) pass, and I store only three indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/empty-slots-last",
-    meta: meta12,
-    components: components12,
-    followups: followups12,
+    meta: meta13,
+    components: components13,
+    followups: followups13,
     problemMd: "# Empty Slots Last\n\nA warehouse shelf is a row of slots, given as the array `slots`. A slot holding a parcel carries that parcel's non-zero tag (tags can be negative), and an empty slot holds `0`. Rearrange the shelf in place so that every parcel sits before every empty slot, with the parcels still in the order they had.\n\nThe function returns nothing: the judge reads `slots` after the call. Try to use only a constant amount of extra memory.\n",
     explainMd: "I use two indices on the same array. A read index walks every slot once, and a write index marks where the next parcel should go. Whenever the read index meets a non-zero tag, I copy it to the write index and advance the write index, so the parcels land at the front in the order I met them. The write index can never pass the read index, which means I only overwrite slots I have already read. When the pass ends, the positions from the write index to the end still hold stale values, so I fill them with zeros; without that step the old tags would stay at the back. Each slot is read once and written at most once, so the time is O(n), and I store only the two indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/highest-reading",
-    meta: meta13,
-    components: components13,
-    followups: followups13,
+    meta: meta14,
+    components: components14,
+    followups: followups14,
     problemMd: "# Highest Reading\n\nA weather probe logs one integer reading per minute into the array `readings`. Return the highest reading in the log.\n\nThe log holds at least one reading. Readings can be negative, and the same value can appear more than once.\n",
     explainMd: "I keep one variable, the highest reading seen so far, and start it at the first reading rather than at zero, because every reading could be negative and zero might never appear in the log. Then I walk the rest of the array, all the way to the last position, and replace the best whenever a reading is larger. The invariant is that after each step the variable holds the maximum of everything visited, so at the end it holds the maximum of the whole log. Each reading is compared once, so the time is O(n), and I store only that one value and an index, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/pair-to-target",
-    meta: meta14,
-    components: components14,
-    followups: followups14,
+    meta: meta15,
+    components: components15,
+    followups: followups15,
     problemMd: "# Pair to Target\n\nYou are given an integer array `nums` and an integer `target`. Exactly two different positions hold values that add up to `target`. Return those two positions, smaller index first.\n\nPositions start at 0. The same position may not be used twice, but two different positions may hold equal values.\n",
     explainMd: "I scan the array once. For each value, the partner it needs is target minus that value, so instead of searching for it I look it up. I keep a hash map from values I have already passed to their positions. If the partner is in the map, its position and the current one are the answer, and the stored position is always the smaller. Otherwise I record the current value and move on. I check before I insert, so an element never pairs with itself, while two equal values at different positions still match. Each step is one average constant-time lookup plus one insert, so the time is O(n), and the map holds at most n entries, so the space is O(n).\n",
   },
   {
     dir: "arena-03/richest-run",
-    meta: meta15,
-    components: components15,
-    followups: followups15,
+    meta: meta16,
+    components: components16,
+    followups: followups16,
     problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
     explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
   },

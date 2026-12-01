@@ -3,10 +3,13 @@ import { problemOrThrow } from "../lib/content/testing";
 
 /** Arena 1 battles in sheet order (rows 30, 31). */
 const ARENA_1 = ["kite-loom", "mirror-plate", "tile-yard", "echo-lock", "drill-ranks", "stair-herald", "relay-lanterns", "tide-motto", "moss-rings", "flag-ledger", "gate-tally"];
+/** Arena 2 battles in sheet order (rows 32-34). */
+const ARENA_2 = ["drift-shelf"];
 /** Arena 3 battles in sheet order (rows 39, 45, 53, 54, 56). */
 const ARENA_3 = ["highest-reading", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
 const OPEN: readonly (readonly [number, readonly string[]])[] = [
   [1, ARENA_1],
+  [2, ARENA_2],
   [3, ARENA_3],
 ];
 
