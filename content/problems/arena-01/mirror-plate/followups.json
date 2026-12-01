@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Only the same-both-ways answer is needed, and you may not use any 64-bit type. How do you avoid overflow?",
+    "changedConstraint": "no 64-bit arithmetic",
+    "newApproach": "Reverse only the back half: peel digits from x onto rev while x > rev, then compare x == rev or x == rev / 10 (odd length). Reject negatives and any non-zero x ending in 0 first, since its mirror would start with 0",
+    "newComplexity": "O(log₁₀ x) time, O(1) space, and rev never exceeds about 10⁵",
+    "options": [
+      "Peel digits onto rev only while x > rev, then compare x with rev or rev / 10, after rejecting negatives and trailing zeros",
+      "Reverse the whole number in int and hope it does not overflow",
+      "Store the digits in a vector and compare its ends"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Count the digits of a positive x in constant time. What works, and what can go wrong?",
+    "changedConstraint": "O(1) digit count",
+    "newApproach": "Use ⌊log₁₀ x⌋ + 1 for x > 0, but floating-point log10 can land just below an exact power of ten, so a table of powers of ten is the safer constant-time choice for a fixed width",
+    "newComplexity": "O(1) for a fixed 32-bit width",
+    "options": [
+      "⌊log₁₀ x⌋ + 1, keeping in mind that floating-point error near powers of ten makes a power-of-ten table safer",
+      "sizeof(x), which is the number of digits",
+      "x / 10, since every digit is worth ten"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Readings now arrive as text with up to 100,000 digits. What changes?",
+    "changedConstraint": "the number no longer fits any integer type",
+    "newApproach": "Stop doing arithmetic: compare the text with two pointers moving inward from both ends, and build the mirror by reversing the digit range and stripping its leading zeros",
+    "newComplexity": "O(n) time, O(1) extra space for the check",
+    "options": [
+      "Two pointers on the text from both ends; reverse the digits as text for the mirror",
+      "Parse it into long long first",
+      "Peel digits with % 10, as before"
+    ],
+    "answer": 0
+  }
+]

@@ -1,0 +1,147 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-text",
+        "title": "Read the reading as text",
+        "lines": [
+          "const string s = to_string(x);",
+          "const bool negative = s[0] == '-';",
+          "const string d = negative ? s.substr(1) : s;",
+          "const string r(d.rbegin(), d.rend());"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why strip the minus sign before reversing?",
+          "options": [
+            "Reversing \"-45\" gives \"54-\", which is not a number; the sign belongs in front of the mirror",
+            "to_string never writes a minus sign",
+            "Negative readings have no digits"
+          ],
+          "answer": 0
+        },
+        "mistake": "Reversing the whole text moves the minus sign to the end."
+      },
+      {
+        "id": "brute-mirror",
+        "title": "Turn the reversed text back into a number",
+        "lines": [
+          "long long value = stoll(r);  // leading zeros drop here",
+          "if (negative) value = -value;",
+          "const int mirrored = (value >= INT_MIN && value <= INT_MAX) ? (int)value : 0;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why parse into long long rather than int?",
+          "options": [
+            "A 10-digit mirror such as 7,463,847,412 does not fit in int, and the range test needs the true value",
+            "stoi cannot read leading zeros",
+            "long long is faster than int"
+          ],
+          "answer": 0
+        },
+        "mistake": "Parsing with stoi fails on a mirror that leaves the int range instead of reporting 0."
+      },
+      {
+        "id": "brute-report",
+        "title": "Report the three facts",
+        "lines": ["return {(int)d.size(), mirrored, (!negative && r == d) ? 1 : 0};"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the same-both-ways test also need !negative?",
+          "options": [
+            "The digits of -121 match their reverse, but the reading itself does not: the sign has nothing to match",
+            "Negative numbers have no reverse",
+            "r == d is false for every negative reading anyway"
+          ],
+          "answer": 0
+        },
+        "mistake": "Comparing only the digit strings calls -121 the same both ways."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "widen",
+        "title": "Widen, then drop the sign",
+        "lines": [
+          "long long v = x;  // -x overflows int when x is INT_MIN",
+          "const bool negative = v < 0;",
+          "if (negative) v = -v;",
+          "const long long magnitude = v;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why copy x into a long long before negating it?",
+          "options": [
+            "−(−2,147,483,648) is 2,147,483,648, one more than INT_MAX, so negating in int is undefined behaviour",
+            "long long divides faster",
+            "Negative numbers cannot be stored in int"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing int v = abs(x) overflows for INT_MIN."
+      },
+      {
+        "id": "peel-digits",
+        "title": "Peel digits off the end",
+        "lines": [
+          "int digits = 0; long long reversed = 0;",
+          "do {  // runs at least once, so 0 still has one digit",
+          "    reversed = reversed * 10 + v % 10;",
+          "    v /= 10;",
+          "    ++digits;",
+          "} while (v > 0);"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why a do-while instead of while (v > 0)?",
+          "options": [
+            "For x = 0 a while loop never runs and reports zero digits; 0 has one",
+            "do-while is faster",
+            "A while loop cannot divide"
+          ],
+          "answer": 0
+        },
+        "mistake": "A plain while loop reports 0 as having no digits."
+      },
+      {
+        "id": "range-guard",
+        "title": "Does the mirror fit?",
+        "lines": [
+          "const long long mirrored = negative ? -reversed : reversed;",
+          "const bool fits = mirrored >= INT_MIN && mirrored <= INT_MAX;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Which readings can have a mirror outside the 32-bit range?",
+          "options": [
+            "Only 10-digit ones, such as 2,147,483,647, whose mirror is 7,463,847,412",
+            "Every negative reading",
+            "None: a mirror has the same digits, so it is the same size"
+          ],
+          "answer": 0
+        },
+        "mistake": "Casting the mirror to int without a range test turns 7,463,847,412 into an unrelated number."
+      },
+      {
+        "id": "same-check",
+        "title": "Same both ways, and report",
+        "lines": [
+          "const bool same = !negative && reversed == magnitude;  // a minus sign never mirrors",
+          "return {digits, fits ? (int)mirrored : 0, same ? 1 : 0};"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why compare reversed with magnitude, the saved copy, and not with v?",
+          "options": [
+            "The peeling loop has divided v down to 0; magnitude still holds |x|",
+            "v is negative by now",
+            "magnitude is the reversed value"
+          ],
+          "answer": 0
+        },
+        "mistake": "Comparing with v after the loop compares with 0, so almost nothing reads the same."
+      }
+    ]
+  }
+}
