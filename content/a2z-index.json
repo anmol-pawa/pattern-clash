@@ -206,8 +206,8 @@
   "sheetTitle": "Print name N times using recursion",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "stair-herald",
+  "status": "shipped"
  },
  {
   "sheetNo": 22,
@@ -216,8 +216,8 @@
   "sheetTitle": "Print 1 to N using recursion",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "stair-herald",
+  "status": "shipped"
  },
  {
   "sheetNo": 23,
@@ -226,8 +226,8 @@
   "sheetTitle": "Print N to 1 using recursion",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "stair-herald",
+  "status": "shipped"
  },
  {
   "sheetNo": 24,

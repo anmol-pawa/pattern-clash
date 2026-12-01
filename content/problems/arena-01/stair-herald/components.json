@@ -1,0 +1,135 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-climb",
+        "title": "Climb one step per call",
+        "lines": [
+          "vector<int> up;",
+          "vector<int> down;",
+          "function<void(int)> climb = [&](int step) {",
+          "    if (step > n) return;",
+          "    up.push_back(step);"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the lambda capture with [&]?",
+          "options": [
+            "It must push into up and down, which live in the enclosing function, and call climb itself",
+            "Capturing by reference makes the recursion faster than a loop",
+            "Lambdas cannot take parameters unless they capture by reference"
+          ],
+          "answer": 0
+        },
+        "mistake": "Capturing by value [=] gives the lambda const copies of the lists, so push_back does not even compile."
+      },
+      {
+        "id": "brute-front",
+        "title": "Build the descent at the front",
+        "lines": [
+          "    down.insert(down.begin(), step);  // shifts every call already listed",
+          "    climb(step + 1);",
+          "};",
+          "climb(1);",
+          "return {up, down};"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does inserting at the front give the descent in the right order?",
+          "options": [
+            "Steps arrive increasing, and each new one goes before all the smaller ones, so the list reads from the top down",
+            "insert sorts the vector in decreasing order",
+            "The recursion visits the steps from the top down"
+          ],
+          "answer": 0
+        },
+        "mistake": "Inserting at down.end() instead gives the climb a second time."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "call-lists",
+        "title": "Two call lists",
+        "lines": ["vector<int> up;", "vector<int> down;", "up.reserve(n);", "down.reserve(n);"],
+        "edge": false,
+        "why": {
+          "prompt": "Why reserve n for each list?",
+          "options": [
+            "Each list ends with exactly n calls, so one allocation up front replaces repeated growth",
+            "reserve fills both lists with the numbers 1 to n",
+            "Without reserve the recursion would overflow the stack"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing up[step - 1] = step after reserve is undefined: reserve allocates but creates no elements."
+      },
+      {
+        "id": "base-case",
+        "title": "Stop past the top",
+        "lines": [
+          "function<void(int)> climb = [&](int step) {",
+          "    if (step > n) return;  // past the top: nothing left to call"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why is the base case step > n and not step == n?",
+          "options": [
+            "Step n is a real step that must be called both ways; only the call after it has nothing to do",
+            "step == n would loop forever",
+            "The two tests are the same for every n"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping at step >= n returns before the top step is ever called, and n = 1 gives two empty lists."
+      },
+      {
+        "id": "on-the-way-up",
+        "title": "Call before the inner call",
+        "lines": ["    up.push_back(step);  // before the call: ascending", "    climb(step + 1);"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does a push made before the inner call come out in increasing order?",
+          "options": [
+            "The calls are made from step 1 upward, and each pushes before handing the rest of the stair on",
+            "push_back keeps a vector sorted",
+            "The inner call sorts the list when it returns"
+          ],
+          "answer": 0
+        },
+        "mistake": "Calling climb(step) instead of climb(step + 1) never moves up the stair: the stack overflows."
+      },
+      {
+        "id": "on-the-way-down",
+        "title": "Call after it returns",
+        "lines": ["    down.push_back(step);  // after the call returns: descending", "};"],
+        "edge": true,
+        "why": {
+          "prompt": "Why does a push made after the inner call come out in decreasing order?",
+          "options": [
+            "A call can only finish after every call above it has finished, so the top step finishes first and step 1 last",
+            "The stack stores the steps in sorted order",
+            "The lambda runs twice for every step"
+          ],
+          "answer": 0
+        },
+        "mistake": "Pushing to down before the inner call repeats the climb: 1, 2, 3 instead of 3, 2, 1."
+      },
+      {
+        "id": "first-call",
+        "title": "Start on step 1",
+        "lines": ["climb(1);", "return {up, down};"],
+        "edge": true,
+        "why": {
+          "prompt": "Why is the first call climb(1)?",
+          "options": [
+            "Steps are numbered from 1; a call for 0 would add a ground floor that is not a step",
+            "climb(0) would never reach the base case",
+            "The first call must be the top step"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting with climb(0) puts a 0 at the front of the climb and at the end of the descent."
+      }
+    ]
+  }
+}

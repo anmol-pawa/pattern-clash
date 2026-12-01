@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The tower is rebuilt with 10⁶ steps. Does one call per step still work?",
+    "changedConstraint": "n up to 10⁶",
+    "newApproach": "Not safely: a million nested frames can overflow a typical 1 to 8 MB stack. Use a loop for the climb and a second loop from n down to 1 (or reverse the climb), which needs no stack at all",
+    "newComplexity": "O(n) time, O(1) extra space beyond the output",
+    "options": [
+      "Switch to two loops, or one loop and a reverse",
+      "Keep the recursion: the compiler always removes the frames",
+      "Recurse on halves of the stair so the depth is log n"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Write the descent with its own recursion that receives the remaining step count, climbing nothing.",
+    "changedConstraint": "count down from n with no climb",
+    "newApproach": "down(k): if k == 0 return; record k, then call down(k − 1). Recording before the call now gives n, n − 1, …, 1, because the calls start at the top",
+    "newComplexity": "O(n) time, O(n) stack",
+    "options": [
+      "Start at n, record before calling for k − 1, stop at 0",
+      "Start at 1 and record before calling for k + 1",
+      "Start at n and record after calling for k + 1"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The herald should call only every third step, but always the top step too, even when it is not a multiple of three. What changes?",
+    "changedConstraint": "skip steps, always call the top",
+    "newApproach": "Recurse with step + 3 from step 1, and add a second stopping rule: when step + 3 would pass n but step < n, the next call is for n itself. Both lists still come from recording before and after the inner call",
+    "newComplexity": "About n / 3 calls, so O(n) time and O(n) stack with a third of the frames",
+    "options": [
+      "Step by 3 and make the top step the last call when the next jump would overshoot",
+      "Keep stepping by 1 and sort the results",
+      "Step by 3 and start at step 3"
+    ],
+    "answer": 0
+  }
+]
