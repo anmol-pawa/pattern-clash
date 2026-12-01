@@ -3,6 +3,7 @@ export const PATTERN_NAMES: Record<string, string> = {
   "linear-scan": "Linear Scan",
   kadane: "Kadane",
   "digit-math": "Digit Math",
+  "number-theory": "Number Theory",
   "two-pointers": "Two Pointers",
   "sliding-window": "Sliding Window",
   "prefix-sum": "Prefix Sum",

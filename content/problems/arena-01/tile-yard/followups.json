@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Now report the side of the smallest square floor that a stack of identical w by h tiles can cover exactly. How do you avoid overflow?",
+    "changedConstraint": "least common multiple instead of greatest common divisor",
+    "newApproach": "lcm(w, h) = w / gcd(w, h) · h. Divide before multiplying, and do the multiply in 64 bits: for walls up to 10⁹ the result is at most 10¹⁸, which fits. If the walls can reach 10¹⁸, check w / g > LLONG_MAX / h first or use __int128",
+    "newComplexity": "O(log min(w, h)) per yard, O(1) extra space",
+    "options": [
+      "w / gcd(w, h) · h, dividing first and multiplying in 64 bits",
+      "w · h / gcd(w, h) in int",
+      "Try multiples of w until one is divisible by h"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "One hall has n walls in a row, all to be tiled with the same square. What is the largest side?",
+    "changedConstraint": "gcd of a whole array",
+    "newApproach": "Fold: g = gcd(g, x) over every wall, starting from g = 0 (gcd(0, x) = x). Stop early once g reaches 1, since nothing can lower it further",
+    "newComplexity": "O(n + log V) in total, because the running gcd only ever shrinks, O(1) extra space",
+    "options": [
+      "Fold gcd across the array, stopping early when it reaches 1",
+      "gcd of the smallest and largest wall only",
+      "Sort the walls and take the smallest one"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The walls can now be up to 10¹⁸ metres. Does anything change?",
+    "changedConstraint": "64-bit inputs",
+    "newApproach": "Euclid runs on long long unchanged and still takes under about 90 steps (consecutive Fibonacci numbers are the slowest case), so std::gcd from <numeric> (C++17) or the same loop in long long works. The tile count can now pass 10¹⁸, so it needs __int128 or an overflow check",
+    "newComplexity": "O(log min(w, h)) per yard",
+    "options": [
+      "Run the same loop in long long; only the tile count needs a wider type or an overflow check",
+      "Switch to the subtraction form, since remainders are slow on 64-bit values",
+      "Store every divisor of the shorter wall in a set"
+    ],
+    "answer": 0
+  }
+]
