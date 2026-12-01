@@ -236,8 +236,8 @@
   "sheetTitle": "Sum of first N numbers",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "relay-lanterns",
+  "status": "shipped"
  },
  {
   "sheetNo": 25,
@@ -246,8 +246,8 @@
   "sheetTitle": "Factorial of N numbers",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "relay-lanterns",
+  "status": "shipped"
  },
  {
   "sheetNo": 26,
