@@ -1,0 +1,160 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "pair-frame",
+        "title": "Visit every pair",
+        "lines": ["long long passes = 0;", "int n = times.size();", "for (int i = 0; i < n; ++i)", "    for (int j = i + 1; j < n; ++j)"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does j start at i + 1?",
+          "options": [
+            "Only a boat that left later can pass boat i, and each pair is looked at once",
+            "Boat i + 1 is always faster than boat i",
+            "Starting at 0 would read past the end"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting j at 0 looks at every pair from both sides and also asks whether an earlier boat passed a later one, which never happens."
+      },
+      {
+        "id": "pair-check",
+        "title": "Count the strictly faster later boats",
+        "lines": ["        if (times[i] > times[j]) ++passes;  // boat j left later and is strictly faster", "return passes;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why > and not >=?",
+          "options": [
+            "Boats with equal paces stay apart forever, so an equal pair is not a passing",
+            "It makes the loop faster",
+            "Equal paces are impossible in the input"
+          ],
+          "answer": 0
+        },
+        "mistake": "Using >= counts every pair of equal paces as a passing, so a fleet at one pace reports n(n − 1)/2 instead of 0."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "merge-buffer",
+        "title": "One scratch array for every merge",
+        "lines": ["int n = times.size();", "vector<int> buffer(n);  // reused by every merge, so the whole sort needs O(n) extra"],
+        "edge": false,
+        "why": {
+          "prompt": "Why allocate the buffer once, outside the recursion?",
+          "options": [
+            "Every merge writes into its own slice buffer[lo..hi), so one array serves all of them and nothing is allocated per call",
+            "The recursion cannot see local variables",
+            "A buffer per call would give a wrong count"
+          ],
+          "answer": 0
+        },
+        "mistake": "Creating a new vector inside every call still gives the right count, but it allocates about 2n times and is much slower."
+      },
+      {
+        "id": "split-base",
+        "title": "Halve the fleet until one boat is left",
+        "lines": [
+          "function<long long(int, int)> sortCount = [&](int lo, int hi) -> long long {",
+          "    if (hi - lo <= 1) return 0;  // zero or one boat: nobody to pass, already in order"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does a range of one boat return 0?",
+          "options": [
+            "A single boat has nobody to pass and is already sorted, which is where the halving stops",
+            "One boat always passes itself once",
+            "The count for one boat is added later by the caller"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping only at hi == lo makes a one-boat range split into an empty half and itself again, so the recursion never ends."
+      },
+      {
+        "id": "split-halves",
+        "title": "Count inside each half first",
+        "lines": [
+          "    int mid = lo + (hi - lo) / 2;",
+          "    long long passes = sortCount(lo, mid) + sortCount(mid, hi);  // passings inside each half"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why must passes be a long long?",
+          "options": [
+            "A reversed fleet of 200,000 has about 2 × 10¹⁰ passings, far beyond 32 bits",
+            "mid can be negative",
+            "long long makes the merge stable"
+          ],
+          "answer": 0
+        },
+        "mistake": "A 32-bit tally passes every small test and wraps around silently on a large reversed fleet."
+      },
+      {
+        "id": "merge-ties",
+        "title": "Merge, slower-or-equal left boats first",
+        "lines": [
+          "    int i = lo, j = mid, out = lo;",
+          "    while (i < mid && j < hi) {",
+          "        if (times[i] <= times[j]) {",
+          "            buffer[out++] = times[i++];  // ties go left first: equal paces never pass",
+          "        } else {"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why <= rather than < when choosing which half to take from?",
+          "options": [
+            "On a tie the left boat goes first, so the right boat never jumps an equal pace and no false passing is counted",
+            "< would leave the merged slice unsorted",
+            "It only matters for speed"
+          ],
+          "answer": 0
+        },
+        "mistake": "With < the right-half boat wins ties, and it is counted as passing every equal boat still waiting on the left."
+      },
+      {
+        "id": "count-cross",
+        "title": "A right-half boat jumps the waiting left boats",
+        "lines": [
+          "            passes += mid - i;  // times[j] passes every boat in times[i..mid)",
+          "            buffer[out++] = times[j++];",
+          "        }",
+          "    }"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why add mid − i in one step?",
+          "options": [
+            "The left half is sorted, so if times[j] beats times[i] it beats every left boat from i to mid − 1, and all of them left earlier",
+            "Only boat i is passed, and mid − i is always 1",
+            "It counts the boats still waiting in the right half"
+          ],
+          "answer": 0
+        },
+        "mistake": "Adding mid − i + 1 counts slot mid, which belongs to the right half, so every jump adds one passing too many."
+      },
+      {
+        "id": "drain-copy",
+        "title": "Drain the leftovers and write back",
+        "lines": [
+          "    while (i < mid) buffer[out++] = times[i++];",
+          "    while (j < hi) buffer[out++] = times[j++];",
+          "    copy(buffer.begin() + lo, buffer.begin() + hi, times.begin() + lo);",
+          "    return passes;",
+          "};",
+          "return sortCount(0, n);  // depth is about log2(n), 18 levels at n = 200,000"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why can the leftovers be copied without adding anything?",
+          "options": [
+            "Leftover left boats are passed by nobody still unplaced, and leftover right boats pass nobody still waiting, so every crossing is already counted",
+            "Leftovers are always equal paces",
+            "The caller counts them later"
+          ],
+          "answer": 0
+        },
+        "mistake": "Forgetting to copy the buffer back leaves the halves unsorted for the parent's merge, and its counts go wrong."
+      }
+    ]
+  }
+}
