@@ -7,21 +7,24 @@ import followups0 from "@/content/problems/arena-01/flag-ledger/followups.json" 
 import { meta as meta1 } from "@/content/problems/arena-01/gate-tally/meta";
 import components1 from "@/content/problems/arena-01/gate-tally/components.json" with { type: "json" };
 import followups1 from "@/content/problems/arena-01/gate-tally/followups.json" with { type: "json" };
-import { meta as meta2 } from "@/content/problems/arena-03/beacon-bands/meta";
-import components2 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
-import followups2 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
-import { meta as meta3 } from "@/content/problems/arena-03/empty-slots-last/meta";
-import components3 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
-import followups3 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
-import { meta as meta4 } from "@/content/problems/arena-03/highest-reading/meta";
-import components4 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
-import followups4 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
-import { meta as meta5 } from "@/content/problems/arena-03/pair-to-target/meta";
-import components5 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
-import followups5 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
-import { meta as meta6 } from "@/content/problems/arena-03/richest-run/meta";
-import components6 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
-import followups6 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
+import { meta as meta2 } from "@/content/problems/arena-01/mirror-plate/meta";
+import components2 from "@/content/problems/arena-01/mirror-plate/components.json" with { type: "json" };
+import followups2 from "@/content/problems/arena-01/mirror-plate/followups.json" with { type: "json" };
+import { meta as meta3 } from "@/content/problems/arena-03/beacon-bands/meta";
+import components3 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
+import followups3 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
+import { meta as meta4 } from "@/content/problems/arena-03/empty-slots-last/meta";
+import components4 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
+import followups4 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
+import { meta as meta5 } from "@/content/problems/arena-03/highest-reading/meta";
+import components5 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
+import followups5 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
+import { meta as meta6 } from "@/content/problems/arena-03/pair-to-target/meta";
+import components6 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
+import followups6 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
+import { meta as meta7 } from "@/content/problems/arena-03/richest-run/meta";
+import components7 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
+import followups7 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -41,42 +44,50 @@ export const PACKAGES: readonly RawPackage[] = [
     explainMd: "Only how often each gate appears matters, so I first count every gate in one pass with an unordered map, since ids can be negative or up to a billion and will not fit an array. Then I walk the map once and keep two running answers: the busiest, seeded with a count of zero, and the quietest, seeded with INT_MAX, so that the first real gate replaces both and I never report a gate that is not in the log. On equal counts I keep the smaller id, because neither the log order nor the map's order says anything about id size. Counting is n average constant-time updates and the second pass reads each distinct gate once, so the time is O(n) on average, and the map holds up to n gates, so the extra space is O(n).\n",
   },
   {
-    dir: "arena-03/beacon-bands",
+    dir: "arena-01/mirror-plate",
     meta: meta2,
     components: components2,
     followups: followups2,
+    problemMd: "# Mirror Plate\n\nA signal tower stamps every reading `x`, a signed 32-bit integer, onto a polished plate. Before the plate is filed, the keeper records three facts about the reading:\n\nDigits: how many decimal digits `x` has. The sign does not count, and `0` has one digit.\n\nMirror: the digits of `x` read from right to left, with the minus sign (if any) kept in front. Leading zeros vanish, so `1200` mirrors to `21` and `-450` mirrors to `-54`. If the mirrored value does not fit in a signed 32-bit integer, the mirror shows `0` instead.\n\nSame: whether `x` reads the same in both directions: `1` if it does, `0` if not. A negative reading never does, because its minus sign has nothing to match on the other end.\n\nReturn the three facts as `[digits, mirror, same]`. Do it with arithmetic on the number; turning it into text works, but an interviewer will usually ask you not to.\n",
+    explainMd: "Every question here is about the decimal digits, and modulo ten gives me the last digit while dividing by ten drops it, so one loop walks the digits from right to left, which is the order the mirror needs. First I copy x into a long long, because negating INT_MIN in an int overflows, and I remember the sign and the absolute value. Then a do-while loop, so that zero still counts as one digit, pushes each peeled digit onto the end of the reversed value and counts it. I put the sign back and show zero if the mirror leaves the 32-bit range, which only a ten-digit reading can do. The reading is the same both ways only if it is non-negative and equal to its reversal. The loop runs once per digit, so the time is O(log |x|) and the extra space is O(1).\n",
+  },
+  {
+    dir: "arena-03/beacon-bands",
+    meta: meta3,
+    components: components3,
+    followups: followups3,
     problemMd: "# Beacon Bands\n\nA signal ridge carries a row of beacons, given as the array `beacons`. Each beacon glows in one of three colours, written as `0`, `1` or `2`. Regroup the row in place so that every `0` comes first, then every `1`, then every `2`.\n\nThe function returns nothing: the judge reads `beacons` after the call. Calling a general-purpose sort is not the point here; try to finish in a single pass over the row with a constant amount of extra memory.\n",
     explainMd: "I keep three markers. Everything before low is a 0, everything from low up to mid is a 1, everything after high is a 2, and the window from mid to high has not been read yet. I read the beacon at mid. If it is a 0, I swap it with the beacon at low and move both forward, since what comes back from low was already read: a 1, or the same 0 when low equals mid. If it is a 1, I just move mid forward. If it is a 2, I swap it with the beacon at high and move high back, but mid stays, because the beacon that came in from the back has not been read. The loop runs while mid is at most high, so even the last unread beacon gets classified. Each step shrinks the unread window by one, so it is a single O(n) pass, and I store only three indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/empty-slots-last",
-    meta: meta3,
-    components: components3,
-    followups: followups3,
+    meta: meta4,
+    components: components4,
+    followups: followups4,
     problemMd: "# Empty Slots Last\n\nA warehouse shelf is a row of slots, given as the array `slots`. A slot holding a parcel carries that parcel's non-zero tag (tags can be negative), and an empty slot holds `0`. Rearrange the shelf in place so that every parcel sits before every empty slot, with the parcels still in the order they had.\n\nThe function returns nothing: the judge reads `slots` after the call. Try to use only a constant amount of extra memory.\n",
     explainMd: "I use two indices on the same array. A read index walks every slot once, and a write index marks where the next parcel should go. Whenever the read index meets a non-zero tag, I copy it to the write index and advance the write index, so the parcels land at the front in the order I met them. The write index can never pass the read index, which means I only overwrite slots I have already read. When the pass ends, the positions from the write index to the end still hold stale values, so I fill them with zeros; without that step the old tags would stay at the back. Each slot is read once and written at most once, so the time is O(n), and I store only the two indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/highest-reading",
-    meta: meta4,
-    components: components4,
-    followups: followups4,
+    meta: meta5,
+    components: components5,
+    followups: followups5,
     problemMd: "# Highest Reading\n\nA weather probe logs one integer reading per minute into the array `readings`. Return the highest reading in the log.\n\nThe log holds at least one reading. Readings can be negative, and the same value can appear more than once.\n",
     explainMd: "I keep one variable, the highest reading seen so far, and start it at the first reading rather than at zero, because every reading could be negative and zero might never appear in the log. Then I walk the rest of the array, all the way to the last position, and replace the best whenever a reading is larger. The invariant is that after each step the variable holds the maximum of everything visited, so at the end it holds the maximum of the whole log. Each reading is compared once, so the time is O(n), and I store only that one value and an index, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/pair-to-target",
-    meta: meta5,
-    components: components5,
-    followups: followups5,
+    meta: meta6,
+    components: components6,
+    followups: followups6,
     problemMd: "# Pair to Target\n\nYou are given an integer array `nums` and an integer `target`. Exactly two different positions hold values that add up to `target`. Return those two positions, smaller index first.\n\nPositions start at 0. The same position may not be used twice, but two different positions may hold equal values.\n",
     explainMd: "I scan the array once. For each value, the partner it needs is target minus that value, so instead of searching for it I look it up. I keep a hash map from values I have already passed to their positions. If the partner is in the map, its position and the current one are the answer, and the stored position is always the smaller. Otherwise I record the current value and move on. I check before I insert, so an element never pairs with itself, while two equal values at different positions still match. Each step is one average constant-time lookup plus one insert, so the time is O(n), and the map holds at most n entries, so the space is O(n).\n",
   },
   {
     dir: "arena-03/richest-run",
-    meta: meta6,
-    components: components6,
-    followups: followups6,
+    meta: meta7,
+    components: components7,
+    followups: followups7,
     problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
     explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
   },

@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "The input is a single integer and the question is about its decimal digits",
+    "The digits must be read from the right end: % 10 gives the last one and / 10 drops it",
+    "\"Without converting to a string\" rules out the text route"
+  ],
+  "misleadingCues": [
+    "\"Reads the same both ways\" suggests two pointers, which is right for a string but needs the text you were asked not to build",
+    "Reversal suggests a stack of digits, but each digit can be pushed straight onto the end of the mirror"
+  ],
+  "cards": ["digit-math", "two-pointers"],
+  "threats": [
+    "The reading 0",
+    "INT_MIN, whose negation does not fit in int",
+    "A negative reading whose digits mirror themselves",
+    "A 10-digit reading whose mirror leaves the 32-bit range"
+  ]
+}
