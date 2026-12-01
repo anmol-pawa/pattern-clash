@@ -1,0 +1,158 @@
+{
+ "formatVersion": 1,
+ "seed": 20261129,
+ "groups": {
+  "basic": [
+   {
+    "input": "\"11\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"A221\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"1\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"1a222!2;A1\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"1AA2\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"1AA1a:,'211\"",
+    "expected": "false"
+   }
+  ],
+  "edge": [
+   {
+    "input": "\"q\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"?! ...\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"ab\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"Aa\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"0P\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"Raw tide, 3 3 edit war!\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"Raw tide, 3 4 edit war!\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"7\"",
+    "expected": "true"
+   }
+  ],
+  "random": [
+   {
+    "input": "\"B1Aa A 1abAA1,A;1;:B1AaBB.1a1,,B1b11A-Ab1AabBaa1bAA11B'1b1a1'bbaA,1B1a1aaBA1'aAA1!B\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"liSNXcm3bMtItmB3McXnSI5\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"AbbB,1\"",
+    "expected": "false"
+   },
+   {
+    "input": "\";6FZEp912.13FNC?EECNF31219p.Ezf6\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"1AAb1b1bB1BBb1A1aA1AA11aaBAba11a1aBA1A11aBaBaa11AA1AB1a1bBB1bB1B1bAA1\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"wwj,O39B6Dci4'5Q7a?''d48K69Y-XV8sjN.K6yz -E47V1Y y;nar2yx2h'w:RA;HMwv7N;-3I2by52g 0 .lT: X,G?:5FAm0hE;-:ci8!P7mD!5?7;6QnQ2Gl.7p;tw2?1y57GP312naqvz5vg3Sg9Nq;xq,tpaf82S3j,9u83R2nM!LDe4s2dsD6xPVbsgZZVBF.;E9;eK9W-7.xn t1y;3o-XO0fy5tjk!.WJ2;7;6w7\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"B1aBa1AA1B1B1aab11a11a11baa1b1b1aA1abA1B\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"2yCWLNTt.GsgFjz6K34Oo,c5v52s4J5T3vCjurS39g8G93srUJcv3T5J4S25V5cyO 4;3k,6z'JFGSGTtNlWCY2\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"BAb1A.1'bB111Ba1A1AaBA,-bABA1,bb1ba:1a1BbaABA1Bb\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"t ST?'8!Y?-?vb1Mo8F-eK'?GqFA5::R!T-;Pzu0:? M'AUO0h0K0zIO.bR23.R'0R3.2rBOIz;-0k0H0o.u?a:m;0UZptR5aFQgKEf8OM1b.Vy8:T,s,,t\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"aA1aAB1-b1aB11BaB:abaBAb1,bB'aAa11Ab1AbA11aa1Aaa1b1BAbBb1!A1B1bAa1bAAbb11AaAbbba1a11bBba1111b1a1aabBA1A11111A1A bBAA1a1b!111AaBbB11a1aBbBaa-a11bBAaB1AaB1B1A-1bBBAb1B1Aa!A1aa11ABa1Ba11Aaabb1B?aBABaBab11ba1b1BaA1aa\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"ZLgQl6C7XTs,6;Yhrml6HK;2,Q7\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"aABbAaaB111aaaBa111AABbaa1bba1Aaaa1bbAbaBb1aaAa1ABB1aaBBAA111AbAaA111baAABbAA\"",
+    "expected": "true"
+   },
+   {
+    "input": "\"!i!gzyAbi0;7w--H?G7wv ?'9-v:NJ5PZ7yE!.7fk-Z1Pkkct. 0j!b!x-Q'4c.Z0m!hOiQ:CLbH;-e:,.8iC;s !onzt!Er59EtCmC8Ts?.dD,S,t'8C;;Mcte95rETZ:N:oScI8E Hb-lcqIohm0,z.C4qxbj0Tc.'kkp1zKf'7ey7zp5J nv9vW7' JH'? w 70Ibay?Z:.GI\"",
+    "expected": "false"
+   },
+   {
+    "input": "\".1;1Aa,1;b1ba:A1;1!a.11AA;Bb1abbaa:b1-1,A.1aAA:b1Bb;AbbA A!1aBa1aba1a11B'!11:aa1?Aa1 ?1-B;1A111?11A.bb;bA 11aBa1B.b .-a11:1.-A1:BA1A1.'1aBBBB.;1B?A'a.b111B,BbaaBB1,b1a-Ab:?B.,-aBaA,a1baA?aBa1BAB;1B?A1aa11-Aab1B bA-1?aA\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"415BEi723,TT327IeB514\"",
+    "expected": "true"
+   },
+   {
+    "input": "\" 11 aBa;1?A1B':ABB?--b1:A' BAaBA1BbBaB1A1ABA1?B\"",
+    "expected": "false"
+   },
+   {
+    "input": "\"cMo9f:3V;8dBVTzkb9A3-iURL5jQEptU8x4LTD3H22yHy9SX1ci35qTZ0C1A0Yc91eDX84wEWcn46tMTy1d9htg5rJb8z2FBJJi30wGG0V53aAznj9MnEE0QguVJpxLNYjtTaZ232XkY7Jr0JL57r2Aog8c4PcaTZ3vqgqyMwSW6C2r9xXb1yAQ2X3ex36PRT22UyZ1m7enH10XT?v89ddcb6sRvDWOf0Nt3X0i8qDGlhM?0dKss1qVM4l3dF39YNhmHL1lKxOo3Sl5yB'77Xy9FZj:1nOx\"",
+    "expected": "false"
+   }
+  ],
+  "perf": [
+   {
+    "inputSha256": "6e869026338d8384a1890ce212074b420562888a00992cd69cbe10754341440f",
+    "expected": "true"
+   },
+   {
+    "inputSha256": "d61223e1ba44c76cb0bbbe04d7132bdbe681a3c926cf3da049e23d8f19ad7c2b",
+    "expected": "false"
+   },
+   {
+    "inputSha256": "c15bbd313ed90e74270b69e16fa9a1885aff036f7c9e92a55f6f952b06e58ec3",
+    "expected": "true"
+   },
+   {
+    "inputSha256": "8f584bf0237c40f9971683dd33f5ebc993b286ef6ab7f45f3141192e75daa917",
+    "expected": "true"
+   }
+  ]
+ }
+}

@@ -1,0 +1,157 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-clean",
+        "title": "Copy the kept characters",
+        "lines": [
+          "string clean;",
+          "for (char c : motto) {",
+          "    if (isalnum(static_cast<unsigned char>(c))) clean += static_cast<char>(tolower(static_cast<unsigned char>(c)));",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why build a cleaned copy first?",
+          "options": [
+            "Once marks are gone and case is folded, reading the same both ways is a plain string comparison",
+            "The copy sorts the characters",
+            "isalnum only works on a copy"
+          ],
+          "answer": 0
+        },
+        "mistake": "Skipping tolower leaves A and a as different characters."
+      },
+      {
+        "id": "brute-flip",
+        "title": "Reverse a copy by recursion",
+        "lines": [
+          "string backwards = clean;",
+          "function<void(int, int)> flip = [&](int left, int right) {",
+          "    if (left >= right) return;  // the indices met: everything outside them is swapped",
+          "    swap(backwards[left], backwards[right]);",
+          "    flip(left + 1, right - 1);",
+          "};"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "When does the recursive reversal stop?",
+          "options": [
+            "When the two indices meet or cross: every pair outside them has been swapped",
+            "After n calls, one per character",
+            "When it finds two equal characters"
+          ],
+          "answer": 0
+        },
+        "mistake": "Swapping all the way to the far end instead of stopping in the middle swaps every pair twice and restores the original order."
+      },
+      {
+        "id": "brute-compare",
+        "title": "Flip the copy and compare",
+        "lines": ["flip(0, static_cast<int>(backwards.size()) - 1);", "return clean == backwards;"],
+        "edge": false,
+        "why": {
+          "prompt": "What does this version cost in extra memory?",
+          "options": [
+            "O(n): two copies of the kept characters, plus the recursion stack",
+            "O(1): the strings are compared in place",
+            "O(n²): every call copies the string"
+          ],
+          "answer": 0
+        },
+        "mistake": "Comparing against motto instead of clean brings the marks and capitals back."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "keep-fold",
+        "title": "What counts, and how to compare it",
+        "lines": [
+          "auto keep = [](char c) { return isalnum(static_cast<unsigned char>(c)) != 0; };",
+          "auto fold = [](char c) { return static_cast<char>(tolower(static_cast<unsigned char>(c))); };"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why cast to unsigned char before isalnum and tolower?",
+          "options": [
+            "Those functions take values in the unsigned char range; a negative char is undefined behaviour",
+            "It makes the comparison case-insensitive",
+            "It skips punctuation"
+          ],
+          "answer": 0
+        },
+        "mistake": "Passing a plain char works for ASCII but is undefined for any byte above 127."
+      },
+      {
+        "id": "skip-marks",
+        "title": "Skip decoration from both ends",
+        "lines": [
+          "function<bool(int, int)> meets = [&](int left, int right) -> bool {",
+          "    while (left < right && !keep(motto[left])) ++left;  // skip marks the reading ignores",
+          "    while (left < right && !keep(motto[right])) --right;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does each skip loop also check left < right?",
+          "options": [
+            "A motto of nothing but marks would otherwise run an index past the other, or off the end",
+            "It makes the loop skip capitals",
+            "It is only there for speed"
+          ],
+          "answer": 0
+        },
+        "mistake": "Dropping the left < right guard walks off the string on a motto like \"?!\"."
+      },
+      {
+        "id": "meet-base",
+        "title": "Stop when the indices meet",
+        "lines": ["    if (left >= right) return true;  // the indices met: every pair outside them matched"],
+        "edge": true,
+        "why": {
+          "prompt": "Why stop at left >= right and not at left + 1 >= right?",
+          "options": [
+            "When left + 1 == right, two neighbouring kept characters still need comparing",
+            "Stopping early saves a call and changes nothing",
+            "left can never equal right"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping at left + 1 >= right never compares the middle pair, so \"ab\" passes."
+      },
+      {
+        "id": "pair-check",
+        "title": "Compare one pair, folded",
+        "lines": [
+          "    if (fold(motto[left]) != fold(motto[right])) return false;  // one mismatched pair settles it"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why can one mismatch return false at once?",
+          "options": [
+            "These two kept characters mirror each other, so the motto cannot read the same both ways",
+            "Later pairs might still fix it, but returning early is faster",
+            "The recursion cannot continue after a mismatch"
+          ],
+          "answer": 0
+        },
+        "mistake": "Comparing motto[left] with motto[right] unfolded fails \"Aa\"."
+      },
+      {
+        "id": "hand-inward",
+        "title": "Hand the inside to the next call",
+        "lines": ["    return meets(left + 1, right - 1);", "};", "return meets(0, static_cast<int>(motto.size()) - 1);"],
+        "edge": false,
+        "why": {
+          "prompt": "How deep does the recursion go for a motto of n characters?",
+          "options": [
+            "At most about n / 2 + 1 calls: each call settles one pair",
+            "n calls, one per character",
+            "log n calls, halving the motto each time"
+          ],
+          "answer": 0
+        },
+        "mistake": "Calling meets(left + 1, right) moves only one side, so the pairs stop lining up."
+      }
+    ]
+  }
+}

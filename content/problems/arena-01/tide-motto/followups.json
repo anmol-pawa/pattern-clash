@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Mottos now reach 5 × 10⁶ characters. Does one call per pair still work?",
+    "changedConstraint": "n up to 5 × 10⁶",
+    "newApproach": "Not safely: two and a half million nested frames can overflow the stack. Turn the recursion into a while loop over the same two indices; the call's arguments become the loop variables",
+    "newComplexity": "O(n) time, O(1) extra space",
+    "options": [
+      "A while loop that moves the two indices inward",
+      "Keep the recursion and compare two pairs per call",
+      "Copy the motto into a deque and pop from both ends"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The carver may have slipped once: the motto counts if deleting at most one kept character makes it read the same. What changes?",
+    "changedConstraint": "one deletion allowed",
+    "newApproach": "Walk inward as before. At the first mismatch, check whether the range without the left character or the range without the right character reads the same with a plain two-index check, and answer true if either does",
+    "newComplexity": "O(n) time, O(1) extra space with loops",
+    "options": [
+      "At the first mismatch, try skipping the left or the right character once",
+      "Try deleting every character in turn and recheck",
+      "Count the characters with odd frequency"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The interviewer now asks you to reverse an array of readings in place with recursion. What is the smallest change to your walk?",
+    "changedConstraint": "reverse instead of check",
+    "newApproach": "Keep the two indices and the stopping rule, swap the two ends instead of comparing them, then recurse on the inside. There is nothing to skip and no early exit",
+    "newComplexity": "O(n) time, O(n) stack (O(1) as a loop)",
+    "options": [
+      "Swap the two ends and recurse on the inside until the indices meet",
+      "Recurse to the end, then push each element on the way back",
+      "Sort the array in descending order"
+    ],
+    "answer": 0
+  }
+]

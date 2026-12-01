@@ -256,8 +256,8 @@
   "sheetTitle": "Reverse an array",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "tide-motto",
+  "status": "shipped"
  },
  {
   "sheetNo": 27,
@@ -266,8 +266,8 @@
   "sheetTitle": "Check if a string is palindrome or not",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "tide-motto",
+  "status": "shipped"
  },
  {
   "sheetNo": 28,

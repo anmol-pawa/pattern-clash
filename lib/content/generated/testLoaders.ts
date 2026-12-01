@@ -31,6 +31,10 @@ export const TEST_LOADERS: Readonly<Record<string, TestLoader>> = {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/stair-herald/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/stair-herald/gen")]);
     return { tests: tests.default, generator: gen.generator };
   },
+  "tide-motto": async () => {
+    const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/tide-motto/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/tide-motto/gen")]);
+    return { tests: tests.default, generator: gen.generator };
+  },
   "tile-yard": async () => {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/tile-yard/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/tile-yard/gen")]);
     return { tests: tests.default, generator: gen.generator };
