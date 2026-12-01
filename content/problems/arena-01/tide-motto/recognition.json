@@ -1,0 +1,19 @@
+{
+  "cues": [
+    "Reads the same forwards and backwards: compare the first with the last, then move both inward",
+    "Every comparison removes one character from each end, so the problem shrinks to the part between them",
+    "Some characters do not count, so each side skips them before comparing",
+    "Upper and lower case count as the same, so fold both before comparing"
+  ],
+  "misleadingCues": [
+    "Building a reversed copy works, but it spends O(n) memory the two-index walk does not need",
+    "Counting how often each character appears says nothing about order, so a frequency table cannot decide it"
+  ],
+  "cards": ["recursion-tree", "two-pointers"],
+  "threats": [
+    "A motto made only of punctuation, with nothing to compare",
+    "Two different neighbours in the middle that a walk stopping one step early never compares",
+    "Shouting capitals that must still match their lower-case mirrors",
+    "A 6,000-character motto, 3,001 calls deep"
+  ]
+}
