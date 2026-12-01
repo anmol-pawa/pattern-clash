@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "The answer is a picture made of rows, and each row is the same recipe with different counts",
+    "Every count in a row (cloth on each side, dyes up, dyes down) follows from one number: the row's height",
+    "The answer itself has (2n − 1)² characters, so O(n²) is the target, not something to beat"
+  ],
+  "misleadingCues": [
+    "\"Diamond\" and \"distance from the centre\" suggest a grid search, but a per-row build is simpler and just as fast",
+    "The dyes are numbers, but the work is counting, not arithmetic on digits"
+  ],
+  "cards": ["nested-loops", "linear-scan"],
+  "threats": [
+    "The falling half counted from 2n instead of 2n − 1, which repeats the widest row",
+    "A missing right margin, which leaves short rows",
+    "Dye 10 and beyond, which must wrap to one character",
+    "A loom of size 100: 199 rows of 199 characters"
+  ]
+}

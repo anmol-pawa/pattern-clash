@@ -1,6 +1,7 @@
 /** Display names for pattern cards (GDD §2). Card ids are stable keys; names are what the player reads. */
 export const PATTERN_NAMES: Record<string, string> = {
   "linear-scan": "Linear Scan",
+  "nested-loops": "Nested Loops",
   kadane: "Kadane",
   "digit-math": "Digit Math",
   "number-theory": "Number Theory",

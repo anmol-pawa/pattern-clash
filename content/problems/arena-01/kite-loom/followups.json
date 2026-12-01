@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Weave a hollow kite: only the outline is dyed, and the inside of each row is cloth.",
+    "changedConstraint": "outline only",
+    "newApproach": "Keep the height and the margins. A row of height 1 is a single dye; a taller row writes one dye, then 2h − 3 dots, then another dye, so the width is still 2n − 1",
+    "newComplexity": "O(n²) time, the size of the answer",
+    "options": [
+      "Same heights and margins; the middle becomes 2h − 3 dots between two dyes, with height 1 as a special case",
+      "Build the full kite, then overwrite every interior cell in a second pass over the grid",
+      "Recurse on a kite of size n − 1 and add an outer ring"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The loom grows to n = 10⁵. Can you still return every row?",
+    "changedConstraint": "n up to 10⁵",
+    "newApproach": "No: the answer would hold about 4 × 10¹⁰ characters. Answer questions about single cells instead: a cell d = |r − (n − 1)| + |c − (n − 1)| steps from the centre holds dye (n − d) mod 10 if d < n, otherwise cloth",
+    "newComplexity": "O(1) per cell query, O(1) space",
+    "options": [
+      "Answer single-cell queries from the distance to the centre instead of building the rows",
+      "Keep the row loop: two nested loops are always fast enough",
+      "Build only the top half and mirror it"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The rows go straight to a printer instead of being returned. How much memory do you need?",
+    "changedConstraint": "stream the output",
+    "newApproach": "Build and print one row at a time with the same height formula and two loops, then discard it. Only the current row is held",
+    "newComplexity": "O(n²) time, O(n) memory",
+    "options": [
+      "One row at a time: O(n) memory",
+      "The whole loom must be built first: O(n²) memory",
+      "No memory at all, because the printer keeps the row"
+    ],
+    "answer": 0
+  }
+]
