@@ -1,0 +1,142 @@
+{
+ "formatVersion": 1,
+ "seed": 20261129,
+ "groups": {
+  "basic": [
+   {
+    "input": "10",
+    "expected": "55"
+   },
+   {
+    "input": "11",
+    "expected": "89"
+   },
+   {
+    "input": "12",
+    "expected": "144"
+   },
+   {
+    "input": "17",
+    "expected": "1597"
+   },
+   {
+    "input": "3",
+    "expected": "2"
+   },
+   {
+    "input": "18",
+    "expected": "2584"
+   }
+  ],
+  "edge": [
+   {
+    "input": "0",
+    "expected": "0"
+   },
+   {
+    "input": "1",
+    "expected": "1"
+   },
+   {
+    "input": "2",
+    "expected": "1"
+   },
+   {
+    "input": "3",
+    "expected": "2"
+   },
+   {
+    "input": "30",
+    "expected": "832040"
+   }
+  ],
+  "random": [
+   {
+    "input": "4",
+    "expected": "3"
+   },
+   {
+    "input": "23",
+    "expected": "28657"
+   },
+   {
+    "input": "3",
+    "expected": "2"
+   },
+   {
+    "input": "26",
+    "expected": "121393"
+   },
+   {
+    "input": "20",
+    "expected": "6765"
+   },
+   {
+    "input": "20",
+    "expected": "6765"
+   },
+   {
+    "input": "19",
+    "expected": "4181"
+   },
+   {
+    "input": "2",
+    "expected": "1"
+   },
+   {
+    "input": "5",
+    "expected": "5"
+   },
+   {
+    "input": "20",
+    "expected": "6765"
+   },
+   {
+    "input": "14",
+    "expected": "377"
+   },
+   {
+    "input": "1",
+    "expected": "1"
+   },
+   {
+    "input": "21",
+    "expected": "10946"
+   },
+   {
+    "input": "6",
+    "expected": "8"
+   },
+   {
+    "input": "9",
+    "expected": "34"
+   },
+   {
+    "input": "18",
+    "expected": "2584"
+   }
+  ],
+  "perf": [
+   {
+    "input": "3000",
+    "expected": "885303321"
+   },
+   {
+    "input": "94",
+    "expected": "686304600"
+   },
+   {
+    "input": "95",
+    "expected": "407059028"
+   },
+   {
+    "input": "2999",
+    "expected": "823991892"
+   },
+   {
+    "input": "2941",
+    "expected": "446637281"
+   }
+  ]
+ }
+}

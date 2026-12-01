@@ -23,6 +23,10 @@ export const TEST_LOADERS: Readonly<Record<string, TestLoader>> = {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/mirror-plate/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/mirror-plate/gen")]);
     return { tests: tests.default, generator: gen.generator };
   },
+  "moss-rings": async () => {
+    const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/moss-rings/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/moss-rings/gen")]);
+    return { tests: tests.default, generator: gen.generator };
+  },
   "relay-lanterns": async () => {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-01/relay-lanterns/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-01/relay-lanterns/gen")]);
     return { tests: tests.default, generator: gen.generator };

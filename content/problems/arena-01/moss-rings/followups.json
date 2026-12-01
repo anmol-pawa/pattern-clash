@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The interviewer asks for O(1) extra space. What do you change?",
+    "changedConstraint": "constant extra space",
+    "newApproach": "Work outward in a loop: keep only the last two rings, and at each step the new ring is their sum modulo p. This is the memo filled bottom-up with everything but the last two entries thrown away",
+    "newComplexity": "O(n) time, O(1) extra space",
+    "options": [
+      "A loop that keeps only the last two rings",
+      "Keep the memo but make it static",
+      "Recurse on n / 2"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The garden grows to ring 10⁶. Does the memoised recursion still work?",
+    "changedConstraint": "n up to 10⁶",
+    "newApproach": "Not safely: the first way down nests a million frames, which can overflow a typical 1 to 8 MB stack. Fill the table bottom-up in a loop instead (or keep only the last two rings), which needs no recursion at all",
+    "newComplexity": "O(n) time, O(n) or O(1) space, no deep stack",
+    "options": [
+      "Fill the table bottom-up in a loop",
+      "Keep the recursion: the memo makes each frame cheap",
+      "Recurse on ring k − 2 first so the stack is half as deep"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Now n can be as large as 10¹⁸. What is the idea?",
+    "changedConstraint": "n up to 10¹⁸",
+    "newApproach": "Raise the 2 × 2 step matrix [[1, 1], [1, 0]] to the power n by repeated squaring, reducing modulo p after every multiplication; the top-right entry is ring n",
+    "newComplexity": "O(log n) time, O(1) space",
+    "options": [
+      "Matrix exponentiation by repeated squaring",
+      "A loop with a 64-bit counter",
+      "The floating-point closed form with powers of 1.618"
+    ],
+    "answer": 0
+  }
+]

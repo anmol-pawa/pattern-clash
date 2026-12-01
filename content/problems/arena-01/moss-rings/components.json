@@ -1,0 +1,138 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-base",
+        "title": "Plain recursion: the base rings",
+        "lines": [
+          "const int MOD = 1000000007;",
+          "function<int(int)> tufts = [&](int k) -> int {",
+          "    if (k <= 1) return k;  // ring 0 is bare, ring 1 has one tuft"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does returning k cover both base rings?",
+          "options": [
+            "Ring 0 holds 0 tufts and ring 1 holds 1, so each base ring holds exactly its own number",
+            "Every ring holds as many tufts as its number",
+            "It stops the recursion early for every odd ring"
+          ],
+          "answer": 0
+        },
+        "mistake": "Returning 1 for both base rings shifts every count one ring ahead."
+      },
+      {
+        "id": "brute-split",
+        "title": "Ask for both inner rings",
+        "lines": [
+          "    return (tufts(k - 1) + tufts(k - 2)) % MOD;  // both inner rings recounted from scratch",
+          "};",
+          "return tufts(n);"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does this version slow down so sharply as n grows?",
+          "options": [
+            "Each call makes two more, and the same inner rings are recounted on every branch, so the calls grow about 1.6ⁿ",
+            "The modulo is slow",
+            "The recursion is n frames deep"
+          ],
+          "answer": 0
+        },
+        "mistake": "Assuming the depth decides the cost: the depth is only n, but the number of calls is exponential."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "memo-table",
+        "title": "Modulus and the memo",
+        "lines": [
+          "const int MOD = 1000000007;",
+          "vector<int> memo(n + 1, -1);  // -1 = this ring is not worked out yet"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why fill the memo with -1 and not 0?",
+          "options": [
+            "A count can really be 0 (ring 0, or a remainder of 0), so 0 cannot mean not yet known; no count is ever negative",
+            "Vectors cannot hold 0",
+            "-1 makes the recursion stop sooner"
+          ],
+          "answer": 0
+        },
+        "mistake": "Sizing the memo n instead of n + 1 makes memo[n] out of range."
+      },
+      {
+        "id": "ring-base",
+        "title": "The two base rings",
+        "lines": [
+          "function<int(int)> tufts = [&](int k) -> int {",
+          "    if (k <= 1) return k;  // ring 0 is bare, ring 1 has one tuft"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why are two base cases needed for a recursion that makes two calls?",
+          "options": [
+            "Ring k reaches down to k − 2, so both ring 0 and ring 1 must stop on their own or the calls fall below 0",
+            "One base case would be enough; the second is only for speed",
+            "Base cases are needed only for odd rings"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping only at k == 1 lets ring 2 call ring 0, which calls rings −1 and −2 and never stops."
+      },
+      {
+        "id": "memo-check",
+        "title": "Reuse a ring already worked out",
+        "lines": ["    if (memo[k] != -1) return memo[k];  // already worked out: reuse it"],
+        "edge": true,
+        "why": {
+          "prompt": "What does this one line change about the cost?",
+          "options": [
+            "Every ring after its first visit is a single lookup, so the call tree collapses from about 1.6ⁿ calls to about 2n",
+            "It makes the recursion shallower",
+            "Nothing: it only saves one addition"
+          ],
+          "answer": 0
+        },
+        "mistake": "Checking the memo but never writing it keeps the recursion exponential: every lookup misses."
+      },
+      {
+        "id": "ring-step",
+        "title": "Count the ring once and remember it",
+        "lines": [
+          "    memo[k] = (tufts(k - 1) + tufts(k - 2)) % MOD;  // both terms are below MOD, so the sum fits in int",
+          "    return memo[k];",
+          "};"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why take the remainder at every ring instead of once at the end?",
+          "options": [
+            "The true counts pass 2⁶⁴ at ring 94; reducing each sum keeps every stored value below the modulus",
+            "The modulo makes the memo smaller",
+            "It does not matter when the remainder is taken"
+          ],
+          "answer": 0
+        },
+        "mistake": "Keeping whole counts and reducing only at the end wraps past 2⁶⁴ from ring 94 on."
+      },
+      {
+        "id": "answer",
+        "title": "Ask for the outer ring",
+        "lines": ["return tufts(n);  // the first descent nests n frames, then every other call is answered from the memo"],
+        "edge": false,
+        "why": {
+          "prompt": "How deep does the stack get for ring n?",
+          "options": [
+            "About n frames: the first chain of k − 1 calls goes down to ring 1, and every k − 2 call after it is a memo hit",
+            "About 2ⁿ frames",
+            "Two frames, because each call makes two calls"
+          ],
+          "answer": 0
+        },
+        "mistake": "Assuming the memo also removes the stack: the first way down still nests n frames, which is why n stays at 3,000 here."
+      }
+    ]
+  }
+}
