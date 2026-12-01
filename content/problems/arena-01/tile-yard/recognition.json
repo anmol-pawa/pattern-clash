@@ -1,0 +1,17 @@
+{
+  "cues": [
+    "Two whole numbers must both be split into equal whole parts with nothing left over",
+    "\"Largest piece that divides both\" is the greatest common divisor",
+    "The values reach 10⁹, so anything that walks through candidate divisors one by one is too slow"
+  ],
+  "misleadingCues": [
+    "Divisors suggest the square-root pairing trick, which lists the divisors of one number but is slower than Euclid and easy to cut short",
+    "Splitting a yard into tiles looks like a grid search, but the answer depends only on the two wall lengths"
+  ],
+  "cards": ["number-theory"],
+  "threats": [
+    "A common side larger than the square root of the shorter wall",
+    "Coprime walls whose tile count passes 2³¹ − 1",
+    "A 10⁹-metre wall next to a 1-metre one, where subtracting walls takes a billion steps"
+  ]
+}

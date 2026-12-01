@@ -1,0 +1,134 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-setup",
+        "title": "One plan per yard",
+        "lines": [
+          "vector<vector<long long>> plans;",
+          "plans.reserve(widths.size());",
+          "for (size_t i = 0; i < widths.size(); ++i) {",
+          "    const int w = widths[i];",
+          "    const int h = heights[i];"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why walk the two lists with one index instead of two loops?",
+          "options": [
+            "widths[i] and heights[i] are the two walls of the same yard, so they must be read together",
+            "Two loops would be slower than O(q)",
+            "The heights list may be empty"
+          ],
+          "answer": 0
+        },
+        "mistake": "Nesting a loop over heights inside a loop over widths pairs every width with every height."
+      },
+      {
+        "id": "brute-search",
+        "title": "Try sides from the shorter wall down",
+        "lines": [
+          "    int side = min(w, h);  // no tile can be wider than the shorter wall",
+          "    while (w % side != 0 || h % side != 0) --side;  // stops at 1 at the latest"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is the loop guaranteed to stop?",
+          "options": [
+            "1 divides every wall, so the search can never go below 1",
+            "side starts at the gcd",
+            "w % side is never 0 for side > 1"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting from max(w, h) tries sides that cannot fit along the shorter wall."
+      },
+      {
+        "id": "brute-report",
+        "title": "Count the tiles and report",
+        "lines": [
+          "    plans.push_back({side, static_cast<long long>(w / side) * (h / side)});",
+          "}",
+          "return plans;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is the tile count (w / side) · (h / side)?",
+          "options": [
+            "w / side tiles fit along one wall and h / side along the other, with no cuts because side divides both",
+            "It is the yard's area",
+            "It is the number of sides tried"
+          ],
+          "answer": 0
+        },
+        "mistake": "Reporting w · h counts square metres, not tiles."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "answer-slots",
+        "title": "One plan per yard",
+        "lines": [
+          "vector<vector<long long>> plans;",
+          "plans.reserve(widths.size());",
+          "for (size_t i = 0; i < widths.size(); ++i) {"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why reserve widths.size() slots first?",
+          "options": [
+            "The output has exactly one plan per yard, so one allocation up front avoids regrowing the vector",
+            "push_back fails without it",
+            "It sorts the yards"
+          ],
+          "answer": 0
+        },
+        "mistake": "Sorting the yards first scrambles the order the answers must come back in."
+      },
+      {
+        "id": "euclid",
+        "title": "Euclid's remainder loop",
+        "lines": [
+          "    int a = widths[i], b = heights[i];",
+          "    while (b != 0) {  // invariant: gcd(a, b) never changes",
+          "        const int r = a % b;",
+          "        a = b;",
+          "        b = r;",
+          "    }"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does replacing (a, b) with (b, a % b) keep the answer?",
+          "options": [
+            "a % b is a minus a multiple of b, so any number dividing a and b divides a % b, and any number dividing b and a % b divides a",
+            "a % b is always a divisor of a",
+            "The remainder is always 0 or 1"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping at the square root of the shorter wall misses sides like 6 for a 12 by 18 yard."
+      },
+      {
+        "id": "count-tiles",
+        "title": "Read the side, count tiles in 64 bits",
+        "lines": [
+          "    const int side = a;  // b reached 0, so a holds the gcd",
+          "    const long long tiles = static_cast<long long>(widths[i] / side) * (heights[i] / side);",
+          "    plans.push_back({side, tiles});",
+          "}",
+          "return plans;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why cast before multiplying, not after?",
+          "options": [
+            "int times int is computed in int and overflows first; casting one factor makes the whole product 64-bit",
+            "Casting afterwards is slower",
+            "long long cannot hold a product of two ints"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing (long long)(a * b) still overflows: the multiplication already happened in int."
+      }
+    ]
+  }
+}

@@ -3,12 +3,19 @@
  * verifier (`scripts/content/verify.ts`) and, from P1.4b, the battle loader both parse through them.
  */
 import { z } from "zod";
+import type { UnitKind } from "@/lib/battle/types";
 
 const HIDDEN_GROUPS = ["basic", "edge", "random", "perf"] as const;
 export type PackageGroup = (typeof HIDDEN_GROUPS)[number];
 export const PACKAGE_GROUPS: readonly PackageGroup[] = HIDDEN_GROUPS;
 
 const text = z.string().trim().min(1);
+/** Every threat kind the sim and renderer know (lib/battle/types.ts); the type check keeps the two lists in step. */
+const UNIT_KIND_IDS = ["void", "twin", "subzero", "juggernaut", "overflow", "deepdiver"] as const satisfies readonly UnitKind[];
+type MissingKind = Exclude<UnitKind, (typeof UNIT_KIND_IDS)[number]>;
+const ALL_KINDS_LISTED: MissingKind extends never ? true : false = true;
+void ALL_KINDS_LISTED;
+
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "kebab-case slug");
 
 /** A multiple-choice question; `answer` indexes `options`. */
@@ -53,7 +60,7 @@ export const metaSchema = z.object({
     threats: z.array(
       z.object({
         id: slug,
-        kind: z.enum(["void", "twin", "subzero", "juggernaut"]),
+        kind: z.enum(UNIT_KIND_IDS),
         lane: z.enum(["left", "right"]),
         spawnAtSec: z.number().min(0),
         counter: text,
