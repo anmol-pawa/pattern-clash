@@ -1,0 +1,17 @@
+{
+  "cues": [
+    "A formation needs a width that splits n with nothing left over, so the question is which numbers divide n",
+    "Widths come in pairs w and n / w, and the smaller one of each pair is never above √n",
+    "Being stubborn means having no widths besides 1 and n, which is exactly what the width list already tells you"
+  ],
+  "misleadingCues": [
+    "\"Smallest first\" tempts you to sort, but the pair walk produces two halves that are already in order",
+    "Checking stubbornness looks like a separate job, which invites a second trial division all the way up to n"
+  ],
+  "cards": ["number-theory", "digit-math"],
+  "threats": [
+    "A squad of 1, which has a single width and is not stubborn",
+    "A perfect square such as 36, whose root pairs with itself",
+    "A prime near 10⁹, where any loop that runs to n is far too slow"
+  ]
+}

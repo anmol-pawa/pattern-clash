@@ -176,8 +176,8 @@
   "sheetTitle": "Print all Divisors",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "drill-ranks",
+  "status": "shipped"
  },
  {
   "sheetNo": 19,
@@ -186,8 +186,8 @@
   "sheetTitle": "Check for Prime",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "drill-ranks",
+  "status": "shipped"
  },
  {
   "sheetNo": 20,
