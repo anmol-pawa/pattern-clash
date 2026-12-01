@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The crew was even more careless: there is no drift limit at all, and n is still 200,000.",
+    "changedConstraint": "k unbounded",
+    "newApproach": "Insertion sort falls back to O(n²). Count the out-of-order pairs while merge sorting instead: when a book from the right half is placed before books still waiting in the left half, it is out of order with every one of them, so add how many are left there",
+    "newComplexity": "O(n log n) time, O(n) extra space",
+    "options": [
+      "Merge sort, and at each merge add how many left-half books a right-half book jumps over",
+      "Keep insertion sort: it is always the fastest elementary sort",
+      "Sort a copy and add up how far each book moved"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Return the shelf in order instead of the count, and k may now be large.",
+    "changedConstraint": "output the sorted shelf, k up to n − 1",
+    "newApproach": "The book that belongs in slot i is among the first i + k + 1 books. Keep a min-heap of k + 1 books: push the next book, pop the smallest into the next slot",
+    "newComplexity": "O(n log k) time, O(k) extra space",
+    "options": [
+      "A min-heap holding a window of k + 1 books",
+      "Binary search each book's place in the sorted prefix, then shift",
+      "Bubble sort with an early exit"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The interviewer asks which elementary sort you would pick for this shelf, and why not the other two.",
+    "changedConstraint": "compare selection, bubble and insertion sort",
+    "newApproach": "Selection sort always scans the whole unsorted part, so it is O(n²) even on a sorted shelf. Bubble sort with an early exit stops once a pass makes no swap, but every pass still walks the shelf. Insertion sort's work is n plus the number of out-of-order pairs, so on a nearly sorted shelf it is close to linear, and it is stable",
+    "newComplexity": "insertion O(n + pairs); bubble with early exit O(n · passes); selection O(n²) always",
+    "options": [
+      "Insertion sort: its work grows with the disorder, not with n²",
+      "Selection sort: it makes the fewest writes, so it is the fastest",
+      "Bubble sort: it is the only one that swaps neighbours"
+    ],
+    "answer": 0
+  }
+]

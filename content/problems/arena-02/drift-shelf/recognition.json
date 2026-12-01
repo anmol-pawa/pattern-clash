@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "\"Neighbour swaps only\" means the answer counts the pairs that are out of order relative to each other",
+    "The input is nearly sorted: every element sits within k of its place, and k is tiny next to n",
+    "An algorithm whose work grows with the disorder (insertion sort) beats one whose work depends only on n"
+  ],
+  "misleadingCues": [
+    "\"Fewest swaps\" suggests selection sort, but selection swaps books that are far apart, and that is not a neighbour swap",
+    "n reaches 200,000, which suggests O(n log n), but the drift promise allows O(n · k) without any fancy structure"
+  ],
+  "cards": ["sorting", "nested-loops"],
+  "threats": [
+    "Counting selection sort's long jumps as if each were one neighbour swap",
+    "The smallest book drifting into slot 0, where the slide must stop at the front of the shelf",
+    "A shelf of one book, or one already in order",
+    "A full shelf of 200,000 books, where n − 1 full bubble passes never finish"
+  ]
+}

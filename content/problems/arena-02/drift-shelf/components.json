@@ -1,0 +1,120 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "pair-frame",
+        "title": "Visit every pair",
+        "lines": ["long long swaps = 0;", "int n = books.size();", "for (int i = 0; i < n; ++i)", "    for (int j = i + 1; j < n; ++j)"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does j start at i + 1?",
+          "options": [
+            "Each pair is counted once, with the earlier book first",
+            "Book i is always smaller than book i + 1",
+            "Starting at 0 would read past the end"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting j at 0 counts every out-of-order pair from both sides, which doubles the answer."
+      },
+      {
+        "id": "pair-check",
+        "title": "Count the pairs out of order",
+        "lines": ["        if (books[i] > books[j]) ++swaps;  // an earlier book with a larger number", "return swaps;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the number of such pairs equal the fewest neighbour swaps?",
+          "options": [
+            "Swapping two out-of-order neighbours fixes exactly that one pair and leaves every other pair as it was",
+            "Every swap fixes two pairs at once",
+            "A sorted shelf has one pair out of order"
+          ],
+          "answer": 0
+        },
+        "mistake": "An int counter is fine for this shelf, but the same count without the drift promise reaches about 2 × 10¹⁰ and needs long long."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "swap-tally",
+        "title": "Grow a sorted prefix",
+        "lines": ["long long swaps = 0;", "for (int i = 1; i < (int)books.size(); ++i) {  // books[0..i-1] is already sorted"],
+        "edge": true,
+        "why": {
+          "prompt": "Why does the loop start at i = 1?",
+          "options": [
+            "One book on its own is already a sorted prefix, so a one-book shelf needs no work and returns 0",
+            "Book 0 is always the smallest",
+            "Starting at 0 would count book 0 twice"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting at i = 0 sets j = -1 on the first lift; it happens to do nothing, but it hides the invariant that the prefix before i is sorted."
+      },
+      {
+        "id": "lift-book",
+        "title": "Lift the next book",
+        "lines": ["    int book = books[i];", "    int j = i - 1;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why copy books[i] into a variable first?",
+          "options": [
+            "Sliding larger books right overwrites slot i, so the lifted book must be held aside",
+            "It makes the comparison faster",
+            "books[i] changes type inside the loop"
+          ],
+          "answer": 0
+        },
+        "mistake": "Comparing against books[i] inside the slide reads the book that was just moved into that slot, not the lifted one."
+      },
+      {
+        "id": "slide-larger",
+        "title": "Walk left past every larger book",
+        "lines": ["    while (j >= 0 && books[j] > book) {  // stops at the shelf's front or at a smaller book"],
+        "edge": true,
+        "why": {
+          "prompt": "Why test j >= 0 before books[j]?",
+          "options": [
+            "When the lifted book is the smallest so far it slides to slot 0, and books[-1] does not exist",
+            "j can never be negative here",
+            "It makes the loop stable"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing books[j] > book && j >= 0 reads books[-1] before the bound check stops it."
+      },
+      {
+        "id": "count-shift",
+        "title": "Each slide is one neighbour swap",
+        "lines": ["        books[j + 1] = books[j];", "        --j;", "        ++swaps;  // one larger book passed = one out-of-order pair fixed", "    }"],
+        "edge": true,
+        "why": {
+          "prompt": "Why add one per slide, not one per book that moves?",
+          "options": [
+            "Each slide moves the lifted book past exactly one larger book, which is one neighbour swap",
+            "A book that moves at all costs one swap whatever the distance",
+            "Only the books that end in the right slot count"
+          ],
+          "answer": 0
+        },
+        "mistake": "Adding one per book that moved (as selection sort's swap count does) undercounts: a book that slides past three larger ones needs three swaps."
+      },
+      {
+        "id": "drop-book",
+        "title": "Drop the book into the gap",
+        "lines": ["    books[j + 1] = book;", "}", "return swaps;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the book go to j + 1?",
+          "options": [
+            "The slide stopped with books[j] smaller (or j = -1), so the gap the slides opened is j + 1",
+            "j always points at the gap",
+            "Slot j + 1 is the book's original slot"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing books[j] = book overwrites the smaller book the slide stopped at."
+      }
+    ]
+  }
+}
