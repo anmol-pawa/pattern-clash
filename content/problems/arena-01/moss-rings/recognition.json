@@ -1,0 +1,19 @@
+{
+  "cues": [
+    "Each answer is the sum of the two answers just before it, which is a recursion that makes two calls",
+    "Drawing the calls shows the same smaller rings asked for again and again: overlapping subproblems",
+    "Only n + 1 different rings exist, so remembering each one turns an exponential tree into a straight line",
+    "\"Modulo 1,000,000,007\" signals counts that outgrow 64 bits and must be reduced at every step"
+  ],
+  "misleadingCues": [
+    "Two recursive calls look like backtracking, but nothing is chosen or undone; the branches only recount the same rings",
+    "There is a closed form with powers of 1.618, but it loses precision long before ring 3,000 and skips the recursion this battle drills"
+  ],
+  "cards": ["recursion-tree", "dp-1d"],
+  "threats": [
+    "A base case that gives the bare centre a tuft",
+    "A swarm of repeated calls when the memo is missing or never written",
+    "Whole counts that wrap past 2⁶⁴ before the remainder is taken",
+    "Ring 3,000, about 3,000 frames deep on the first way down"
+  ]
+}
