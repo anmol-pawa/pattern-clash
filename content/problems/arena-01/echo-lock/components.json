@@ -1,0 +1,151 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "brute-text",
+        "title": "Read each code as text",
+        "lines": [
+          "vector<vector<long long>> result;",
+          "for (const int x : codes) {",
+          "    const string s = to_string(x);",
+          "    const int d = (int)s.size();"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the text make the digit count easy?",
+          "options": [
+            "to_string writes exactly one character per decimal digit, and \"0\" is one character",
+            "to_string pads every number to ten characters",
+            "The string length is the echo"
+          ],
+          "answer": 0
+        },
+        "mistake": "Counting digits of the text after stripping zeros undercounts codes such as 100."
+      },
+      {
+        "id": "brute-echo",
+        "title": "Raise every digit by repeated multiplication",
+        "lines": [
+          "    long long echo = 0;",
+          "    for (const char c : s) {",
+          "        long long term = 1;",
+          "        for (int i = 0; i < d; ++i) term *= c - '0';",
+          "        echo += term;",
+          "    }"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why multiply in a loop rather than call pow(digit, d)?",
+          "options": [
+            "pow works on doubles; casting a result such as 124.99999 to an integer drops it to 124, while integer multiplication is exact",
+            "pow cannot take an int argument",
+            "A loop is always faster than pow"
+          ],
+          "answer": 0
+        },
+        "mistake": "Casting pow's double result to int can land one below the true power."
+      },
+      {
+        "id": "brute-report",
+        "title": "Report echo and verdict",
+        "lines": ["    result.push_back({echo, echo == x ? 1LL : 0LL});", "}", "return result;"],
+        "edge": false,
+        "why": {
+          "prompt": "Is comparing a long long echo with the int code safe?",
+          "options": [
+            "Yes: x is promoted to long long before the comparison, so a huge echo never wraps onto x",
+            "No: the echo is truncated to int first",
+            "Only when the code has fewer than five digits"
+          ],
+          "answer": 0
+        },
+        "mistake": "Storing the echo in int first can wrap a huge sum onto an unrelated value."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "power-table",
+        "title": "Build the power table once",
+        "lines": [
+          "long long power[11][10];  // power[d][k] = k^d; 9^10 needs 64 bits",
+          "for (int k = 0; k < 10; ++k) {",
+          "    power[0][k] = 1;",
+          "    for (int d = 1; d <= 10; ++d) power[d][k] = power[d - 1][k] * k;",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why is the table long long and not int?",
+          "options": [
+            "9^10 is 3,486,784,401, past INT_MAX, and the echo of a ten-digit code can reach 31,381,059,610",
+            "Arrays of int cannot have two dimensions",
+            "long long multiplication is exact and int multiplication is not"
+          ],
+          "answer": 0
+        },
+        "mistake": "An int table wraps 9^10, so long codes with big digits get a wrong echo."
+      },
+      {
+        "id": "answer-slots",
+        "title": "One answer per code",
+        "lines": ["vector<vector<long long>> result;", "result.reserve(codes.size());", "for (const int x : codes) {"],
+        "edge": false,
+        "why": {
+          "prompt": "What does reserve buy here?",
+          "options": [
+            "One allocation up front instead of repeated growth while up to 10,000 answers are pushed",
+            "It fills the result with zeros",
+            "It makes the loop run in parallel"
+          ],
+          "answer": 0
+        },
+        "mistake": "Indexing result[i] after reserve is undefined: reserve allocates but does not create elements."
+      },
+      {
+        "id": "count-digits",
+        "title": "Count the digits",
+        "lines": [
+          "    int digits = 0;",
+          "    int v = x;",
+          "    do {  // runs once even for 0, which has one digit",
+          "        v /= 10;",
+          "        ++digits;",
+          "    } while (v > 0);"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why count into a copy v rather than dividing x itself?",
+          "options": [
+            "The echo pass needs the digits again, and x must also survive for the final comparison",
+            "x is const in the signature, so it cannot change",
+            "Dividing a copy is faster"
+          ],
+          "answer": 0
+        },
+        "mistake": "A plain while loop gives 0 no digits."
+      },
+      {
+        "id": "echo-sum",
+        "title": "Peel again and add the powers",
+        "lines": [
+          "    long long echo = 0;",
+          "    for (int rest = x; rest > 0; rest /= 10) echo += power[digits][rest % 10];  // v is spent",
+          "    result.push_back({echo, echo == x ? 1LL : 0LL});",
+          "}",
+          "return result;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why look up power[digits] and not power[3]?",
+          "options": [
+            "The exponent is the code's own digit count: 1634 opens with fourth powers, and cubes would give 308",
+            "Every code that opens has three digits",
+            "power[3] is out of range for long codes"
+          ],
+          "answer": 0
+        },
+        "mistake": "Reusing v for this pass sums nothing, because the counting loop already divided it to 0."
+      }
+    ]
+  }
+}

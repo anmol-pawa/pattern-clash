@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "List every code up to 10⁹ that opens the door. Testing all billion codes is too slow. What do you search instead?",
+    "changedConstraint": "enumerate the opening codes in a huge range",
+    "newApproach": "The echo depends only on which digits appear and how many there are, not on their order. For each length d, try every multiset of d digits (C(d + 9, 9), 48,620 for d = 9), compute its echo once, and keep it when the echo has length d and its own digits are that multiset",
+    "newComplexity": "About 10⁵ multisets in total, each checked in O(d), instead of 10⁹ codes",
+    "options": [
+      "Try each multiset of d digits once, and keep the echoes whose own digits are that multiset",
+      "Binary search for codes whose echo equals themselves",
+      "Check every code, but stop early when the echo passes the code"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Codes may now have up to 19 digits. Is long long still enough for the echo?",
+    "changedConstraint": "codes up to about 10¹⁹",
+    "newApproach": "No: nineteen nines give 19 · 9¹⁹, about 2.6 · 10¹⁹, which overflows even unsigned 64-bit. Use unsigned __int128 for the sum, or stop as soon as the running echo passes the code, because then the door cannot open",
+    "newComplexity": "Still O(d) per code, with a 20 × 10 table",
+    "options": [
+      "Widen the sum to __int128, or bail out once the running echo exceeds the code",
+      "Keep long long: the echo never exceeds the code",
+      "Use double, which holds every integer up to 10³⁰⁸ exactly"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The door is rebuilt to read codes in base b (2 ≤ b ≤ 16) instead of base 10. What changes in your code?",
+    "changedConstraint": "digits in another base",
+    "newApproach": "Peel with % b and / b instead of % 10 and / 10, count base-b digits the same way, and build the table for digits 0..b−1 and lengths up to the base-b length of the largest code",
+    "newComplexity": "O(log_b X) per code, with an (L + 1) × b table",
+    "options": [
+      "Replace 10 by b in the peeling, the counting and the table size",
+      "Convert each code to a base-b string and compare it with its reverse",
+      "Nothing: echoes do not depend on the base"
+    ],
+    "answer": 0
+  }
+]

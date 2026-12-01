@@ -166,8 +166,8 @@
   "sheetTitle": "Armstrong Numbers",
   "kind": "problem",
   "arena": 1,
-  "slug": null,
-  "status": "todo"
+  "slug": "echo-lock",
+  "status": "shipped"
  },
  {
   "sheetNo": 18,

@@ -1,0 +1,17 @@
+{
+  "cues": [
+    "The question is about the decimal digits of each number, so % 10 and / 10 will peel them",
+    "The exponent is the digit count, which you only know after one full pass over the digits",
+    "Only ten digits and ten lengths exist, so every power the problem can ask for fits in a small table"
+  ],
+  "misleadingCues": [
+    "The classic example 153 uses cubes, which tempts you to hard-code the power 3",
+    "\"Raise to a power\" suggests calling pow(), which works on doubles and can round a large power down by one"
+  ],
+  "cards": ["digit-math", "number-theory"],
+  "threats": [
+    "The code 0, which has one digit",
+    "A four-digit code such as 1634 that opens only with fourth powers",
+    "A nine-digit code whose echo leaves the 32-bit range"
+  ]
+}
