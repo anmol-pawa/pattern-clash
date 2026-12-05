@@ -1,0 +1,164 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "replay-frame",
+        "title": "Two copies and p rounds",
+        "lines": ["int n = crates.size();", "vector<int> sweep = crates;", "vector<int> slide = crates;", "for (int round = 1; round <= p; ++round) {"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does each crew get its own copy?",
+          "options": [
+            "The crews work on separate rows, so one crew's swaps must never change what the other crew sees",
+            "Copying makes the loops faster",
+            "The judge rejects code that changes crates"
+          ],
+          "answer": 0
+        },
+        "mistake": "Running both crews on one shared row mixes their moves, so neither returned row matches what its crew would leave."
+      },
+      {
+        "id": "replay-sweep",
+        "title": "One sweep over the whole row",
+        "lines": ["    for (int i = 0; i + 1 < n; ++i)", "        if (sweep[i] > sweep[i + 1]) swap(sweep[i], sweep[i + 1]);"],
+        "edge": false,
+        "why": {
+          "prompt": "Walking the whole row each round still gives the sweep crew's row. Why?",
+          "options": [
+            "The settled tail is sorted and every crate in it is at least as heavy as the front, so those pairs never swap",
+            "The tail is always empty",
+            "Extra swaps cancel out"
+          ],
+          "answer": 0
+        },
+        "mistake": "Walking right to left instead moves the lightest crate to the front, which is a different crew's row."
+      },
+      {
+        "id": "replay-slide",
+        "title": "Slide crate `round` by neighbour swaps",
+        "lines": ["    for (int j = round; j > 0 && slide[j - 1] > slide[j]; --j) swap(slide[j - 1], slide[j]);", "}", "return {sweep, slide};"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does the slide start at j = round and not at j = round − 1?",
+          "options": [
+            "Round r picks up the crate in slot r; slots 0 to r − 1 are already tidy",
+            "Slot round − 1 is always empty",
+            "It only changes the speed"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting at round − 1 slides crate 0 in round 1, which goes nowhere, so the slide crew ends one round behind."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "two-copies",
+        "title": "A row for each crew",
+        "lines": ["int n = crates.size();", "vector<int> sweep = crates;  // each crew works on its own copy of the row", "vector<int> slide = crates;"],
+        "edge": false,
+        "why": {
+          "prompt": "Why copy crates twice instead of tidying it in place?",
+          "options": [
+            "Both crews start from the same original row and must not see each other's moves",
+            "vector cannot be changed through a reference",
+            "Copies avoid deep recursion"
+          ],
+          "answer": 0
+        },
+        "mistake": "Letting the slide crew start from the sweep crew's finished row gives a row that is already partly sorted."
+      },
+      {
+        "id": "sweep-stop",
+        "title": "A sweep round is one call",
+        "lines": ["function<void(int, int)> sweepRounds = [&](int end, int left) {", "    if (left == 0) return;  // the supervisor's p rounds are done"],
+        "edge": true,
+        "why": {
+          "prompt": "Why stop on rounds left, not on the size of the front?",
+          "options": [
+            "The supervisor stops the crew after exactly p rounds, often while the front is still untidy; p = 0 must return at once",
+            "The front is always tidy by then",
+            "end can never reach 1"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping only when the front has one crate runs all n − 1 rounds, so every answer is a fully sorted row."
+      },
+      {
+        "id": "sweep-round",
+        "title": "Carry the heaviest right, then shrink the front",
+        "lines": [
+          "    for (int i = 0; i + 1 < end; ++i)",
+          "        if (sweep[i] > sweep[i + 1]) swap(sweep[i], sweep[i + 1]);  // the heaviest so far rides right",
+          "    sweepRounds(end - 1, left - 1);  // invariant: sweep[end - 1] now holds the front's heaviest crate",
+          "};"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why is it safe to shrink the front by one after the pass?",
+          "options": [
+            "Whenever the pass meets the heaviest crate it keeps swapping it right, so it ends in the front's last slot for good",
+            "The last slot always held the heaviest crate from the start",
+            "The next pass would undo the last slot anyway"
+          ],
+          "answer": 0
+        },
+        "mistake": "Recursing with end instead of end − 1 never shrinks the front: still correct here, but every round re-walks the settled tail."
+      },
+      {
+        "id": "slide-base",
+        "title": "Finish the earlier rounds first",
+        "lines": ["function<void(int)> slideRounds = [&](int r) {", "    if (r == 0) return;  // no rounds: slot 0 alone is tidy", "    slideRounds(r - 1);  // invariant: slide[0..r-1] is sorted after this call"],
+        "edge": true,
+        "why": {
+          "prompt": "Why recurse on r − 1 before sliding crate r?",
+          "options": [
+            "Crate r may only slide into a front that is already tidy, and the call for r − 1 makes slots 0 to r − 1 tidy",
+            "Recursing afterwards would be faster",
+            "Crate r must be compared with crate r − 1 only"
+          ],
+          "answer": 0
+        },
+        "mistake": "Sliding crate r first and recursing afterwards inserts it into an untidy front, so it can stop too early."
+      },
+      {
+        "id": "slide-insert",
+        "title": "Slide past strictly heavier crates",
+        "lines": [
+          "    int crate = slide[r];",
+          "    int j = r;",
+          "    while (j > 0 && slide[j - 1] > crate) {  // strictly heavier crates shift one slot right",
+          "        slide[j] = slide[j - 1];",
+          "        --j;",
+          "    }"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "What does the j > 0 check guard against?",
+          "options": [
+            "A crate lighter than everything in front of it slides all the way to slot 0 and must stop there instead of reading slide[-1]",
+            "Equal crates",
+            "A row of one crate never reaches this line"
+          ],
+          "answer": 0
+        },
+        "mistake": "Dropping j > 0 reads before the start of the row as soon as the new crate is the lightest so far."
+      },
+      {
+        "id": "drop-launch",
+        "title": "Drop the crate and run both crews",
+        "lines": ["    slide[j] = crate;", "};", "sweepRounds(n, p);  // depth p + 1, at most 3,000 frames", "slideRounds(p);     // depth p + 1, at most 3,000 frames", "return {sweep, slide};"],
+        "edge": false,
+        "why": {
+          "prompt": "Why is the recursion depth safe here?",
+          "options": [
+            "Each crew nests one call per round, so at most p + 1 ≤ 3,000 frames",
+            "Lambdas do not use the stack",
+            "The compiler turns every recursion into a loop"
+          ],
+          "answer": 0
+        },
+        "mistake": "Forgetting slide[j] = crate leaves a duplicate of the last shifted crate and loses the one being slid."
+      }
+    ]
+  }
+}

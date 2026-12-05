@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The supervisor also wants to know how many neighbour swaps the sweep crew made in its p rounds.",
+    "changedConstraint": "count the sweep crew's swaps",
+    "newApproach": "Add a long long counter to the sweep pass and bump it on every swap. Over all n − 1 rounds the total equals the number of out-of-order pairs, but after only p rounds you must count during the replay",
+    "newComplexity": "O(n · p) time, O(n) extra space",
+    "options": [
+      "Count each swap inside the pass while replaying the p rounds",
+      "Count out-of-order pairs in the original row with merge sort",
+      "Subtract the two returned rows"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The sweep crew now stops early on its own if a whole round makes no swap at all.",
+    "changedConstraint": "early exit when a round is clean",
+    "newApproach": "Have the round report whether it swapped; if not, the front is already sorted, so return without recursing. The returned row does not change, but a nearly sorted row finishes in one O(n) pass",
+    "newComplexity": "O(n) best case, O(n · p) worst case",
+    "options": [
+      "Return a swapped flag from the pass and stop the recursion when it is false",
+      "Check whether the whole row is sorted before every round with std::is_sorted",
+      "Halve p"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The row grows to 200,000 crates and the slide crew must finish every round.",
+    "changedConstraint": "n up to 200,000, p = n − 1, slide crew only",
+    "newApproach": "After all rounds the slide crew's row is simply the sorted row, so sort a copy in O(n log n). Recursion one frame per round would also be about 200,000 frames deep, so even the replay must become a loop",
+    "newComplexity": "O(n log n) time, O(n) extra space",
+    "options": [
+      "Sort a copy: the finished slide row is the sorted row",
+      "Keep the recursive replay; it is O(n log n)",
+      "Binary search each crate's slot and keep the shifting"
+    ],
+    "answer": 0
+  }
+]
