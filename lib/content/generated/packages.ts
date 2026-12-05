@@ -40,24 +40,27 @@ import followups11 from "@/content/problems/arena-02/drift-shelf/followups.json"
 import { meta as meta12 } from "@/content/problems/arena-02/night-regatta/meta";
 import components12 from "@/content/problems/arena-02/night-regatta/components.json" with { type: "json" };
 import followups12 from "@/content/problems/arena-02/night-regatta/followups.json" with { type: "json" };
-import { meta as meta13 } from "@/content/problems/arena-02/tidy-crews/meta";
-import components13 from "@/content/problems/arena-02/tidy-crews/components.json" with { type: "json" };
-import followups13 from "@/content/problems/arena-02/tidy-crews/followups.json" with { type: "json" };
-import { meta as meta14 } from "@/content/problems/arena-03/beacon-bands/meta";
-import components14 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
-import followups14 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
-import { meta as meta15 } from "@/content/problems/arena-03/empty-slots-last/meta";
-import components15 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
-import followups15 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
-import { meta as meta16 } from "@/content/problems/arena-03/highest-reading/meta";
-import components16 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
-import followups16 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
-import { meta as meta17 } from "@/content/problems/arena-03/pair-to-target/meta";
-import components17 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
-import followups17 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
-import { meta as meta18 } from "@/content/problems/arena-03/richest-run/meta";
-import components18 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
-import followups18 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
+import { meta as meta13 } from "@/content/problems/arena-02/quarry-pick/meta";
+import components13 from "@/content/problems/arena-02/quarry-pick/components.json" with { type: "json" };
+import followups13 from "@/content/problems/arena-02/quarry-pick/followups.json" with { type: "json" };
+import { meta as meta14 } from "@/content/problems/arena-02/tidy-crews/meta";
+import components14 from "@/content/problems/arena-02/tidy-crews/components.json" with { type: "json" };
+import followups14 from "@/content/problems/arena-02/tidy-crews/followups.json" with { type: "json" };
+import { meta as meta15 } from "@/content/problems/arena-03/beacon-bands/meta";
+import components15 from "@/content/problems/arena-03/beacon-bands/components.json" with { type: "json" };
+import followups15 from "@/content/problems/arena-03/beacon-bands/followups.json" with { type: "json" };
+import { meta as meta16 } from "@/content/problems/arena-03/empty-slots-last/meta";
+import components16 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
+import followups16 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
+import { meta as meta17 } from "@/content/problems/arena-03/highest-reading/meta";
+import components17 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
+import followups17 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
+import { meta as meta18 } from "@/content/problems/arena-03/pair-to-target/meta";
+import components18 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
+import followups18 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
+import { meta as meta19 } from "@/content/problems/arena-03/richest-run/meta";
+import components19 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
+import followups19 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -165,50 +168,58 @@ export const PACKAGES: readonly RawPackage[] = [
     explainMd: "A passing is a pair where an earlier boat has a strictly larger pace than a later one, so I am counting out-of-order pairs. I use merge sort and count while merging. Each half is sorted recursively and returns its own count. Then I merge the two sorted halves: on a tie I take the left boat first, because equal paces never pass. When I take a boat from the right half, it is faster than every boat still waiting in the left half, and all of those left earlier, so I add mid minus i in one step. The total goes in a long long, since a reversed fleet has about two times ten to the ten passings. There are log n levels and each merges n boats, so it is O(n log n) time with O(n) extra space for the buffer. Checking every pair, or insertion sort, would be O(n squared).\n",
   },
   {
-    dir: "arena-02/tidy-crews",
+    dir: "arena-02/quarry-pick",
     meta: meta13,
     components: components13,
     followups: followups13,
+    problemMd: "# Quarry Pick\n\nA quarry crew has cut a row of stones, and stone `i` weighs `stones[i]` kilograms. The foreman wants the stone that would stand at position `k` if the whole row were lined up from lightest to heaviest, counting from 1, and asks you for its weight.\n\nStones of the same weight are still separate stones: in a row weighing `[3, 3, 8]`, the second lightest stone weighs 3.\n\nThe row is long, so lining up every stone is more work than the foreman wants. You may rearrange `stones` while you search.\n",
+    explainMd: "I need the value that would sit at slot k minus one if the row were sorted, so I use quickselect instead of sorting everything. I keep a window that must contain that slot. Each round I pick a random pivot inside the window and do a three-way partition: lighter stones to the left, equal ones in the middle, heavier ones to the right. The band boundaries tell me where the target slot falls. If it is in the middle band, the pivot is the answer; otherwise I keep only the band that holds it. The random pivot stops a sorted row from costing n rounds, and the equal band stops a quarry of one weight from doing the same. Each round scans the window once and the window shrinks by a constant fraction on average, so it is O(n) expected time and O(1) extra space. Sorting would be O(n log n).\n",
+  },
+  {
+    dir: "arena-02/tidy-crews",
+    meta: meta14,
+    components: components14,
+    followups: followups14,
     problemMd: "# Tidy Crews\n\nA warehouse row holds `n` crates, and `crates[i]` is the weight of the crate in slot `i`. Two night crews each get their own copy of the row. Both crews want the crates lightest to heaviest, and both work in rounds, but they work in different ways.\n\nThe sweep crew keeps an untidy front, which starts as the whole row. In one round they walk the front from left to right, and at each pair of neighbouring slots they swap the two crates if the left one is strictly heavier. After the round, the last slot of the front holds its heaviest crate and counts as settled, so the next round's front is one slot shorter.\n\nThe slide crew starts with only slot `0` counted as tidy. Round `r` (counting from 1) picks up the crate in slot `r` and slides it left past every strictly heavier crate in front of it, stopping just behind the first crate that is not heavier. After round `r`, slots `0` to `r` are tidy.\n\nThe shift supervisor stops both crews after exactly `p` rounds each. Return two rows: the sweep crew's row first, then the slide crew's row, each exactly as it stands at that moment.\n",
     explainMd: "Each crew follows a classic sort, and the answer is the row part-way through it, so I replay the rounds instead of sorting. Each crew gets its own copy. The sweep crew is bubble sort: one call walks the untidy front from the left, swapping a pair when the left crate is strictly heavier, so the front's heaviest crate ends in its last slot. Then it recurses on a front one shorter with one round fewer, and stops when the rounds run out, which covers p equals zero. The slide crew is insertion sort: the call for round r first finishes round r minus one, so the front is sorted, then lifts crate r, shifts strictly heavier crates right while j is above zero, and drops it in the gap. That is O(n times p) time, O(n) space for the copies, and at most p plus one stack frames per crew.\n",
   },
   {
     dir: "arena-03/beacon-bands",
-    meta: meta14,
-    components: components14,
-    followups: followups14,
+    meta: meta15,
+    components: components15,
+    followups: followups15,
     problemMd: "# Beacon Bands\n\nA signal ridge carries a row of beacons, given as the array `beacons`. Each beacon glows in one of three colours, written as `0`, `1` or `2`. Regroup the row in place so that every `0` comes first, then every `1`, then every `2`.\n\nThe function returns nothing: the judge reads `beacons` after the call. Calling a general-purpose sort is not the point here; try to finish in a single pass over the row with a constant amount of extra memory.\n",
     explainMd: "I keep three markers. Everything before low is a 0, everything from low up to mid is a 1, everything after high is a 2, and the window from mid to high has not been read yet. I read the beacon at mid. If it is a 0, I swap it with the beacon at low and move both forward, since what comes back from low was already read: a 1, or the same 0 when low equals mid. If it is a 1, I just move mid forward. If it is a 2, I swap it with the beacon at high and move high back, but mid stays, because the beacon that came in from the back has not been read. The loop runs while mid is at most high, so even the last unread beacon gets classified. Each step shrinks the unread window by one, so it is a single O(n) pass, and I store only three indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/empty-slots-last",
-    meta: meta15,
-    components: components15,
-    followups: followups15,
+    meta: meta16,
+    components: components16,
+    followups: followups16,
     problemMd: "# Empty Slots Last\n\nA warehouse shelf is a row of slots, given as the array `slots`. A slot holding a parcel carries that parcel's non-zero tag (tags can be negative), and an empty slot holds `0`. Rearrange the shelf in place so that every parcel sits before every empty slot, with the parcels still in the order they had.\n\nThe function returns nothing: the judge reads `slots` after the call. Try to use only a constant amount of extra memory.\n",
     explainMd: "I use two indices on the same array. A read index walks every slot once, and a write index marks where the next parcel should go. Whenever the read index meets a non-zero tag, I copy it to the write index and advance the write index, so the parcels land at the front in the order I met them. The write index can never pass the read index, which means I only overwrite slots I have already read. When the pass ends, the positions from the write index to the end still hold stale values, so I fill them with zeros; without that step the old tags would stay at the back. Each slot is read once and written at most once, so the time is O(n), and I store only the two indices, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/highest-reading",
-    meta: meta16,
-    components: components16,
-    followups: followups16,
+    meta: meta17,
+    components: components17,
+    followups: followups17,
     problemMd: "# Highest Reading\n\nA weather probe logs one integer reading per minute into the array `readings`. Return the highest reading in the log.\n\nThe log holds at least one reading. Readings can be negative, and the same value can appear more than once.\n",
     explainMd: "I keep one variable, the highest reading seen so far, and start it at the first reading rather than at zero, because every reading could be negative and zero might never appear in the log. Then I walk the rest of the array, all the way to the last position, and replace the best whenever a reading is larger. The invariant is that after each step the variable holds the maximum of everything visited, so at the end it holds the maximum of the whole log. Each reading is compared once, so the time is O(n), and I store only that one value and an index, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/pair-to-target",
-    meta: meta17,
-    components: components17,
-    followups: followups17,
+    meta: meta18,
+    components: components18,
+    followups: followups18,
     problemMd: "# Pair to Target\n\nYou are given an integer array `nums` and an integer `target`. Exactly two different positions hold values that add up to `target`. Return those two positions, smaller index first.\n\nPositions start at 0. The same position may not be used twice, but two different positions may hold equal values.\n",
     explainMd: "I scan the array once. For each value, the partner it needs is target minus that value, so instead of searching for it I look it up. I keep a hash map from values I have already passed to their positions. If the partner is in the map, its position and the current one are the answer, and the stored position is always the smaller. Otherwise I record the current value and move on. I check before I insert, so an element never pairs with itself, while two equal values at different positions still match. Each step is one average constant-time lookup plus one insert, so the time is O(n), and the map holds at most n entries, so the space is O(n).\n",
   },
   {
     dir: "arena-03/richest-run",
-    meta: meta18,
-    components: components18,
-    followups: followups18,
+    meta: meta19,
+    components: components19,
+    followups: followups19,
     problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
     explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
   },

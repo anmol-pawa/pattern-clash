@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "One order statistic (the k-th lightest) is asked for, not the whole sorted order",
+    "The input may be rearranged, so an in-place partition is allowed",
+    "Only the side of a split that holds slot k − 1 matters, so the other side can be dropped each round"
+  ],
+  "misleadingCues": [
+    "\"Lined up from lightest to heaviest\" suggests sorting, which is correct but orders every slot when one is needed",
+    "Repeated weights suggest removing duplicates first, but repeats are separate stones"
+  ],
+  "cards": ["partition", "sorting"],
+  "threats": [
+    "A row already in order, where a first-stone pivot drops one stone per round",
+    "A quarry of one weight, where a two-way split drops one stone per round",
+    "A single stone, where the window is already the answer",
+    "A full quarry of 200,000 stones"
+  ]
+}

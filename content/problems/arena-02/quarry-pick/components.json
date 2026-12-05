@@ -1,0 +1,141 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "copy-sort",
+        "title": "Line up a copy of the row",
+        "lines": ["vector<int> row(stones.begin(), stones.end());", "sort(row.begin(), row.end());"],
+        "edge": false,
+        "why": {
+          "prompt": "Why does sorting answer the question at all?",
+          "options": [
+            "After sorting, slot k − 1 holds exactly the stone that would stand at position k in the line-up",
+            "Sorting removes the repeated weights",
+            "The heaviest stone moves to slot k"
+          ],
+          "answer": 0
+        },
+        "mistake": "Removing repeats after sorting answers a different question: repeated weights are separate stones."
+      },
+      {
+        "id": "read-slot",
+        "title": "Read slot k − 1",
+        "lines": ["return row[k - 1];  // k counts from 1"],
+        "edge": false,
+        "why": {
+          "prompt": "Why k − 1 and not k?",
+          "options": [
+            "k counts from 1 but vector slots count from 0, and row[n] would read past the end when k = n",
+            "Slot k holds a duplicate",
+            "It skips the lightest stone on purpose"
+          ],
+          "answer": 0
+        },
+        "mistake": "Reading row[k] returns the next stone up, and reads past the end when k = n."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "rank-window",
+        "title": "A window that must hold the target slot",
+        "lines": [
+          "mt19937 rng(20261205);  // fixed seed: the same run every time",
+          "int lo = 0, hi = (int)stones.size() - 1;",
+          "int target = k - 1;  // the slot the answer would hold in a sorted row"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why track a slot number instead of the weight you are looking for?",
+          "options": [
+            "The weight is unknown, but its slot in the sorted row is known: k − 1, and each partition tells you which side that slot is on",
+            "Slots are faster to compare than weights",
+            "The weight would overflow an int"
+          ],
+          "answer": 0
+        },
+        "mistake": "Using k itself as the 0-based slot targets the stone one position too heavy."
+      },
+      {
+        "id": "window-loop",
+        "title": "Shrink while more than one stone is left",
+        "lines": [
+          "// Invariant: the answer is in stones[lo..hi]; everything left of lo is <= it, everything right of hi is >= it.",
+          "while (lo < hi) {"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why can the search stop when lo == hi?",
+          "options": [
+            "The window always contains the target slot, so a window of one stone is that slot",
+            "lo == hi means every stone has the same weight",
+            "The loop would read past the end otherwise"
+          ],
+          "answer": 0
+        },
+        "mistake": "Looping while lo <= hi with nothing to shrink a one-stone window never ends."
+      },
+      {
+        "id": "random-pivot",
+        "title": "Pick the pivot at random",
+        "lines": ["    int pivot = stones[lo + (int)(rng() % (unsigned)(hi - lo + 1))];  // random: no input order can force n rounds"],
+        "edge": true,
+        "why": {
+          "prompt": "Why not just take stones[lo] as the pivot?",
+          "options": [
+            "On a row already in order the first stone is the lightest, so each round drops one stone: n rounds and about n² / 2 steps",
+            "stones[lo] might be out of range",
+            "A random pivot makes the answer different each run"
+          ],
+          "answer": 0
+        },
+        "mistake": "A fixed first-stone pivot passes every small test and times out on a sorted row of 200,000."
+      },
+      {
+        "id": "three-way-split",
+        "title": "Split into lighter, equal and heavier bands",
+        "lines": [
+          "    // Three bands: [lo, lt) lighter, [lt, i) equal, (gt, hi] heavier; [i, gt] not looked at yet.",
+          "    int lt = lo, i = lo, gt = hi;",
+          "    while (i <= gt) {",
+          "        if (stones[i] < pivot) swap(stones[lt++], stones[i++]);",
+          "        else if (stones[i] > pivot) swap(stones[i], stones[gt--]);  // i stays: the stone swapped in is unseen",
+          "        else ++i;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why keep a separate band for stones equal to the pivot?",
+          "options": [
+            "The whole equal band is dropped at once, so a quarry of one weight finishes in one round instead of n",
+            "It keeps the lighter band sorted",
+            "Equal stones would otherwise be lost"
+          ],
+          "answer": 0
+        },
+        "mistake": "A two-way split keeps equal stones on one side, so a quarry of one weight still peels off one stone per round."
+      },
+      {
+        "id": "narrow-window",
+        "title": "Keep only the band that holds the slot",
+        "lines": [
+          "    }",
+          "    if (target < lt) hi = lt - 1;  // the answer is lighter than the pivot: keep the left band",
+          "    else if (target > gt) lo = gt + 1;  // heavier: keep the right band",
+          "    else return pivot;  // the target slot sits inside the equal band",
+          "}",
+          "return stones[lo];  // one stone left in the window: it is the answer"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why return the pivot when lt ≤ target ≤ gt?",
+          "options": [
+            "Slots lt..gt of the sorted row are all filled by stones equal to the pivot, so the target slot holds the pivot's weight",
+            "The pivot is always the median",
+            "gt − lt is always zero there"
+          ],
+          "answer": 0
+        },
+        "mistake": "Forgetting the final return for a one-stone window (n = 1, or a window shrunk to one) leaves the function without an answer."
+      }
+    ]
+  }
+}

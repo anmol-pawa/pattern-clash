@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The foreman now asks for many positions at once: k₁, k₂, …, k_q on the same row.",
+    "changedConstraint": "q ranks on one row",
+    "newApproach": "When q is large, sort once and read each slot in O(1). When q is small, run a quickselect that recurses into both sides only where some asked slot falls",
+    "newComplexity": "O(n log n + q) with one sort",
+    "options": [
+      "Sort once and read every asked slot",
+      "Run a fresh quickselect for each rank on the original row and never reuse work",
+      "Use a hash map from weight to count"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Stones now arrive on a conveyor one at a time, k stays fixed, and the foreman wants the k-th lightest so far after each arrival.",
+    "changedConstraint": "a stream, k fixed",
+    "newApproach": "Keep a max-heap of the k lightest stones seen. A new stone lighter than the heap top replaces it; once the heap holds k stones, its top is the answer",
+    "newComplexity": "O(log k) per stone, O(k) space",
+    "options": [
+      "A max-heap holding the k lightest stones so far",
+      "Re-run quickselect on everything after each arrival",
+      "A min-heap of every stone, popped k times after each arrival"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "An adversary who knows your pivot rule picks the row, and you must guarantee O(n) in the worst case, not just on average.",
+    "changedConstraint": "worst case O(n)",
+    "newApproach": "Median of medians: split the window into groups of five, take each group's median, recursively find the median of those, and use it as the pivot. It always drops at least about 30% of the window",
+    "newComplexity": "O(n) worst case, with a larger constant",
+    "options": [
+      "Median of medians as the pivot",
+      "Always take the middle slot of the window as the pivot",
+      "Shuffle the row once before a first-stone quickselect"
+    ],
+    "answer": 0
+  }
+]

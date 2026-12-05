@@ -55,6 +55,10 @@ export const TEST_LOADERS: Readonly<Record<string, TestLoader>> = {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-02/night-regatta/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-02/night-regatta/gen")]);
     return { tests: tests.default, generator: gen.generator };
   },
+  "quarry-pick": async () => {
+    const [tests, gen] = await Promise.all([import("@/content/problems/arena-02/quarry-pick/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-02/quarry-pick/gen")]);
+    return { tests: tests.default, generator: gen.generator };
+  },
   "tidy-crews": async () => {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-02/tidy-crews/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-02/tidy-crews/gen")]);
     return { tests: tests.default, generator: gen.generator };
