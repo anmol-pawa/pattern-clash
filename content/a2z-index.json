@@ -356,8 +356,8 @@
   "sheetTitle": "Recursive Bubble Sort",
   "kind": "problem",
   "arena": 2,
-  "slug": null,
-  "status": "todo"
+  "slug": "tidy-crews",
+  "status": "shipped"
  },
  {
   "sheetNo": 37,
@@ -366,8 +366,8 @@
   "sheetTitle": "Recursive Insertion Sort",
   "kind": "problem",
   "arena": 2,
-  "slug": null,
-  "status": "todo"
+  "slug": "tidy-crews",
+  "status": "shipped"
  },
  {
   "sheetNo": 38,

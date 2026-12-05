@@ -1,0 +1,18 @@
+{
+  "cues": [
+    "The answer is the row part-way through a named procedure, so the procedure's exact order of moves matters, not just the sorted result",
+    "\"Each round settles the heaviest of the front at its end\" describes bubble sort; \"pick up the next crate and slide it into the tidy front\" describes insertion sort",
+    "A round is a smaller copy of the same job, which makes each crew a natural recursion: one round per call, p calls deep"
+  ],
+  "misleadingCues": [
+    "\"Lightest to heaviest\" suggests calling std::sort, but after p < n − 1 rounds neither row is sorted yet",
+    "Both crews end with the same sorted row, so it is tempting to treat them as one crew; part-way through they almost never agree"
+  ],
+  "cards": ["sorting", "recursion-tree"],
+  "threats": [
+    "A crate lighter than everything in front of it, which slides all the way to slot 0",
+    "p = 0, where both rows come back untouched",
+    "The first slide round, which must pick up slot 1 and not slot 0",
+    "A row of 3,000 crates with every round run, the deepest recursion"
+  ]
+}
