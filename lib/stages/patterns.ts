@@ -4,6 +4,7 @@ export const PATTERN_NAMES: Record<string, string> = {
   "nested-loops": "Nested Loops",
   sorting: "Sorting",
   "divide-conquer": "Divide & Conquer",
+  partition: "Partition",
   kadane: "Kadane",
   "digit-math": "Digit Math",
   "number-theory": "Number Theory",
