@@ -1,0 +1,20 @@
+{
+  "cues": [
+    "Everything comes in pairs except exactly one value",
+    "The full set of values is known (0..n), so the list can be paired against it",
+    "One pass and O(1) memory are required, which rules out sorting and lookup tables"
+  ],
+  "misleadingCues": [
+    "\"Which one is missing / which one is alone?\" suggests a hash map of counts, which is O(n) extra memory",
+    "\"Find the gap\" suggests sorting and scanning, which costs a log factor"
+  ],
+  "cards": ["bitmask", "linear-scan", "hashing", "sorting"],
+  "threats": [
+    "The dark lantern is n itself",
+    "The dark lantern is 0, including an empty street",
+    "The stray code is 0 or negative",
+    "The stray is the largest code",
+    "A slip with a single pane",
+    "200,000 lanterns, where a sum in int overflows and a search per number is quadratic"
+  ]
+}

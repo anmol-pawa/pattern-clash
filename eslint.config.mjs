@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Broken package copies written by scripts/content/verify.test.ts.
     ".content-cache/**",
+    // Local-only run scratch (lock files, moved build output); never source.
+    ".routine/**",
   ]),
 ]);
 

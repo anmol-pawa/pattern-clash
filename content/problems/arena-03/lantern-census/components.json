@@ -1,0 +1,129 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "sort-copies",
+        "title": "Sort copies of both lists",
+        "lines": [
+          "vector<int> on(lit);",
+          "sort(on.begin(), on.end());  // burning numbers in order: 0, 1, 2, ... until the gap",
+          "vector<int> glass(panes);",
+          "sort(glass.begin(), glass.end());  // twins now sit side by side"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why copy before sorting?",
+          "options": [
+            "The inputs are const references, and the lamplighter's lists should stay as written",
+            "Sorting in place would be slower",
+            "std::sort cannot sort a vector of int in place"
+          ],
+          "answer": 0
+        },
+        "mistake": "Calling this O(n + m) forgets that the sorts cost O(n log n + m log m)."
+      },
+      {
+        "id": "first-gap",
+        "title": "Read the first gap on the street",
+        "lines": [
+          "int dark = static_cast<int>(on.size());  // no gap at all means lantern n is dark",
+          "for (size_t i = 0; i < on.size(); ++i) {",
+          "    if (on[i] != static_cast<int>(i)) { dark = static_cast<int>(i); break; }",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does dark start at n?",
+          "options": [
+            "If every slot 0..n−1 matches, the only number left is n itself",
+            "n is always the dark lantern",
+            "It is a placeholder that is always overwritten"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting dark at 0 or −1 returns the wrong lantern whenever the very last one is out."
+      },
+      {
+        "id": "odd-pair",
+        "title": "Find the pair that does not match",
+        "lines": [
+          "int stray = glass.back();  // every checked pair matched: the stray sorted to the end",
+          "for (size_t i = 0; i + 1 < glass.size(); i += 2) {",
+          "    if (glass[i] != glass[i + 1]) { stray = glass[i]; break; }",
+          "}",
+          "return {dark, stray};"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why step by two and stop at the first mismatch?",
+          "options": [
+            "Before the stray, sorted codes come in matched pairs at even indices; the stray is the first even index whose neighbour differs",
+            "Every second code is a stray",
+            "Stepping by two halves the cost of the sort"
+          ],
+          "answer": 0
+        },
+        "mistake": "Defaulting to glass.front() instead of glass.back() fails exactly when the stray is the largest code."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "seed-with-n",
+        "title": "Seed the street fold with n",
+        "lines": [
+          "// XOR cancels pairs: x ^ x == 0, x ^ 0 == x, and the order of the folds does not matter.",
+          "int dark = static_cast<int>(lit.size());  // slot n has no index in lit, so it seeds the fold"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why start the fold at n rather than 0?",
+          "options": [
+            "The slots are 0..n but lit only has indices 0..n−1, so n must join the fold somewhere",
+            "Starting at 0 would overflow",
+            "n is the expected answer most of the time"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting at 0 leaves slot n unpaired, so the answer comes out XORed with n."
+      },
+      {
+        "id": "pair-slots",
+        "title": "Pair every slot with a burning lantern",
+        "lines": [
+          "for (size_t i = 0; i < lit.size(); ++i) dark ^= static_cast<int>(i) ^ lit[i];"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does this leave exactly the dark number?",
+          "options": [
+            "Every number 0..n enters once as a slot; every burning number enters a second time from lit and cancels, so only the dark one survives",
+            "XOR of a range is always the missing value",
+            "It adds the slots and subtracts the lanterns"
+          ],
+          "answer": 0
+        },
+        "mistake": "The sum version, n(n+1)/2 minus the sum of lit, is also O(n), but in int it overflows once n passes about 65,000; XOR never leaves the range of the numbers."
+      },
+      {
+        "id": "fold-panes",
+        "title": "Fold the glass slip",
+        "lines": [
+          "int stray = 0;  // XOR identity",
+          "for (const auto& pane : panes) stray ^= pane;  // twins cancel wherever they sit on the slip",
+          "return {dark, stray};"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why do partnered panes cancel even though the slip is unsorted?",
+          "options": [
+            "XOR is commutative and associative, so the fold equals the XOR of each code's copies, and two copies give 0",
+            "Twins always sit next to each other on the slip",
+            "Negative codes cancel positive ones"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting the loop at index 1 skips the first pane; starting stray at panes[0] and the loop at 0 counts it twice."
+      }
+    ]
+  }
+}
