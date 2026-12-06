@@ -61,6 +61,9 @@ import followups18 from "@/content/problems/arena-03/pair-to-target/followups.js
 import { meta as meta19 } from "@/content/problems/arena-03/richest-run/meta";
 import components19 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
 import followups19 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
+import { meta as meta20 } from "@/content/problems/arena-03/second-summit/meta";
+import components20 from "@/content/problems/arena-03/second-summit/components.json" with { type: "json" };
+import followups20 from "@/content/problems/arena-03/second-summit/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -222,5 +225,13 @@ export const PACKAGES: readonly RawPackage[] = [
     followups: followups19,
     problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
     explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
+  },
+  {
+    dir: "arena-03/second-summit",
+    meta: meta20,
+    components: components20,
+    followups: followups20,
+    problemMd: "# Second Summit\n\nA hiking club logs every summit its members reach as one integer in `peaks`: the height in metres above base camp. The club hands a silver pin to the second-highest distinct height in the log.\n\nReturn that height. Equal heights share a place, so if the highest height appears three times, the silver height is the tallest one strictly below it. If every logged height is the same (a log with one entry included), there is no silver height: return `-1`.\n\nSolve it without sorting: one walk over the log is enough.\n",
+    explainMd: "I keep two running values while reading the log once: the highest height so far, seeded from the first entry, and the silver height, seeded at minus one because heights are never negative, so minus one can only mean there is no silver yet. When a height beats the top, the old top drops into silver before the new one takes its place, which keeps a rising log correct. Otherwise a height becomes silver only if it is strictly below the top and above the current silver, so a repeated top never counts twice. After the loop, silver is the answer, or minus one if every height was equal. Each height is compared a constant number of times, so the time is O(n), and I store only two values and an index, so the extra space is O(1).\n",
   },
 ];
