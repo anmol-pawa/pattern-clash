@@ -396,8 +396,8 @@
   "sheetTitle": "Second Largest Element in an Array without sorting",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "second-summit",
+  "status": "shipped"
  },
  {
   "sheetNo": 41,

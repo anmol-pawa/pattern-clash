@@ -1,0 +1,121 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "copy-sort-down",
+        "title": "Sort a copy, highest first",
+        "lines": ["vector<int> order(peaks.begin(), peaks.end());", "sort(order.begin(), order.end(), greater<int>());"],
+        "edge": false,
+        "why": {
+          "prompt": "Why sort a copy instead of peaks itself?",
+          "options": [
+            "The caller's log should not change as a side effect of a question",
+            "Sorting a copy is faster",
+            "greater<int>() only works on copies"
+          ],
+          "answer": 0
+        },
+        "mistake": "Sorting the input in place reorders a log the caller still owns."
+      },
+      {
+        "id": "walk-past-top",
+        "title": "Walk past every copy of the top",
+        "lines": [
+          "for (const auto& h : order) {",
+          "    if (h < order[0]) return h;  // the first height strictly below the top",
+          "}",
+          "return -1;  // every height equals the top"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why not simply return order[1]?",
+          "options": [
+            "The top can repeat, so order[1] may equal order[0]",
+            "order[1] is the lowest height",
+            "order[1] does not exist when n is 2"
+          ],
+          "answer": 0
+        },
+        "mistake": "order[1] is the top again whenever the highest height is logged more than once."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "seed-none",
+        "title": "Seed the top and an empty silver",
+        "lines": ["int best = peaks[0];", "int silver = -1;  // heights are never negative, so -1 means \"no silver yet\""],
+        "edge": true,
+        "why": {
+          "prompt": "Why start silver at -1 rather than at peaks[0] or 0?",
+          "options": [
+            "-1 can never be a height, so it means \"none\"; peaks[0] may be the top, and 0 may be a real answer",
+            "-1 is faster to load",
+            "silver must always be smaller than best by at least 1"
+          ],
+          "answer": 0
+        },
+        "mistake": "Seeding silver with peaks[0] starts it at the top when the first height is the highest, and nothing below can replace it."
+      },
+      {
+        "id": "walk-log",
+        "title": "Walk the rest of the log",
+        "lines": ["for (int i = 1; i < (int)peaks.size(); ++i) {", "    const int h = peaks[i];"],
+        "edge": false,
+        "why": {
+          "prompt": "Why can the walk start at index 1?",
+          "options": ["peaks[0] is already the seed for best", "index 0 is never part of the answer", "the log is 1-indexed"],
+          "answer": 0
+        },
+        "mistake": "Stopping at peaks.size() − 1 skips the last height, which may be the top or the silver."
+      },
+      {
+        "id": "drop-old-top",
+        "title": "A new top pushes the old one down",
+        "lines": ["    if (h > best) {", "        silver = best;  // the old top drops to second place", "        best = h;"],
+        "edge": true,
+        "why": {
+          "prompt": "Why must silver = best come before best = h?",
+          "options": [
+            "The old top is the largest height below the new one; overwrite best first and it is lost",
+            "The order of the two lines does not matter",
+            "silver must always hold the newest height"
+          ],
+          "answer": 0
+        },
+        "mistake": "Replacing best without saving the old top loses it; on a rising log silver never changes."
+      },
+      {
+        "id": "below-top-only",
+        "title": "Only heights strictly below the top",
+        "lines": ["    } else if (h < best && h > silver) {", "        silver = h;  // a tie with the top never counts", "    }", "}"],
+        "edge": true,
+        "why": {
+          "prompt": "Why does the second branch test h < best as well as h > silver?",
+          "options": [
+            "A height equal to the top shares first place and must not become silver",
+            "It makes the loop faster",
+            "h can never be greater than best in this branch anyway"
+          ],
+          "answer": 0
+        },
+        "mistake": "Without h < best, a repeated top takes the silver place too."
+      },
+      {
+        "id": "return-silver",
+        "title": "Report the silver height",
+        "lines": ["return silver;"],
+        "edge": false,
+        "why": {
+          "prompt": "What does silver hold when the loop ends?",
+          "options": [
+            "The tallest height strictly below the top, or -1 if every height is equal",
+            "The second entry of the log",
+            "The highest height"
+          ],
+          "answer": 0
+        },
+        "mistake": "Returning best reports first place, not second."
+      }
+    ]
+  }
+}

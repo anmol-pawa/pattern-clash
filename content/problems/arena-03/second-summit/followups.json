@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "The club now hands out a bronze pin too: return the third-highest distinct height, or -1 if there are fewer than three distinct heights. What changes?",
+    "changedConstraint": "third place instead of second",
+    "newApproach": "Keep three running values in order; a new height shifts every value below its slot down by one, and ties with any kept value are ignored",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Keep three ordered running values and shift the lower ones down when a taller distinct height arrives",
+      "Run the second-place scan twice, the second time on a copy without the top",
+      "Sort and take index 2"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Heights may now be negative, down to -10⁹ for summits below the trailhead. What breaks, and what changes?",
+    "changedConstraint": "negative heights allowed",
+    "newApproach": "-1 is now a real height, so it cannot mean \"none\"; track silver with a separate has-silver flag (or seed it from a value below the range, such as LLONG_MIN in a long long) and report absence explicitly",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Keep a has-silver flag (or a sentinel outside the range) instead of -1",
+      "Nothing changes; -1 still works",
+      "Shift every height up by 10⁹ and keep -1"
+    ],
+    "answer": 0
+  }
+]

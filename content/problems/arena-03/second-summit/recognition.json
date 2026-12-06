@@ -1,0 +1,20 @@
+{
+  "cues": [
+    "The answer is a fixed-rank value (second place), not the whole order",
+    "Each height matters only through how it compares with a couple of running values",
+    "Repeats share a place, so the answer is the second distinct value"
+  ],
+  "misleadingCues": [
+    "\"Second highest\" suggests sorting, but sorting orders all n heights when only two matter",
+    "A heap of the top two works, but two plain variables already are that heap"
+  ],
+  "cards": ["linear-scan", "sorting", "heap-top-k"],
+  "threats": [
+    "The highest height logged several times",
+    "A rising log",
+    "The highest height in the first position",
+    "Every height equal, or a single height",
+    "A silver height of 0",
+    "n = 100,000 heights that are all the same"
+  ]
+}
