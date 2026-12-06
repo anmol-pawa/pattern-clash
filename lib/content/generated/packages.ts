@@ -55,21 +55,24 @@ import followups16 from "@/content/problems/arena-03/beacon-bands/followups.json
 import { meta as meta17 } from "@/content/problems/arena-03/empty-slots-last/meta";
 import components17 from "@/content/problems/arena-03/empty-slots-last/components.json" with { type: "json" };
 import followups17 from "@/content/problems/arena-03/empty-slots-last/followups.json" with { type: "json" };
-import { meta as meta18 } from "@/content/problems/arena-03/highest-reading/meta";
-import components18 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
-import followups18 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
-import { meta as meta19 } from "@/content/problems/arena-03/pair-to-target/meta";
-import components19 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
-import followups19 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
-import { meta as meta20 } from "@/content/problems/arena-03/richest-run/meta";
-import components20 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
-import followups20 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
-import { meta as meta21 } from "@/content/problems/arena-03/second-summit/meta";
-import components21 from "@/content/problems/arena-03/second-summit/components.json" with { type: "json" };
-import followups21 from "@/content/problems/arena-03/second-summit/followups.json" with { type: "json" };
-import { meta as meta22 } from "@/content/problems/arena-03/ticket-roll/meta";
-import components22 from "@/content/problems/arena-03/ticket-roll/components.json" with { type: "json" };
-import followups22 from "@/content/problems/arena-03/ticket-roll/followups.json" with { type: "json" };
+import { meta as meta18 } from "@/content/problems/arena-03/guild-muster/meta";
+import components18 from "@/content/problems/arena-03/guild-muster/components.json" with { type: "json" };
+import followups18 from "@/content/problems/arena-03/guild-muster/followups.json" with { type: "json" };
+import { meta as meta19 } from "@/content/problems/arena-03/highest-reading/meta";
+import components19 from "@/content/problems/arena-03/highest-reading/components.json" with { type: "json" };
+import followups19 from "@/content/problems/arena-03/highest-reading/followups.json" with { type: "json" };
+import { meta as meta20 } from "@/content/problems/arena-03/pair-to-target/meta";
+import components20 from "@/content/problems/arena-03/pair-to-target/components.json" with { type: "json" };
+import followups20 from "@/content/problems/arena-03/pair-to-target/followups.json" with { type: "json" };
+import { meta as meta21 } from "@/content/problems/arena-03/richest-run/meta";
+import components21 from "@/content/problems/arena-03/richest-run/components.json" with { type: "json" };
+import followups21 from "@/content/problems/arena-03/richest-run/followups.json" with { type: "json" };
+import { meta as meta22 } from "@/content/problems/arena-03/second-summit/meta";
+import components22 from "@/content/problems/arena-03/second-summit/components.json" with { type: "json" };
+import followups22 from "@/content/problems/arena-03/second-summit/followups.json" with { type: "json" };
+import { meta as meta23 } from "@/content/problems/arena-03/ticket-roll/meta";
+import components23 from "@/content/problems/arena-03/ticket-roll/components.json" with { type: "json" };
+import followups23 from "@/content/problems/arena-03/ticket-roll/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -217,42 +220,50 @@ export const PACKAGES: readonly RawPackage[] = [
     explainMd: "I use two indices on the same array. A read index walks every slot once, and a write index marks where the next parcel should go. Whenever the read index meets a non-zero tag, I copy it to the write index and advance the write index, so the parcels land at the front in the order I met them. The write index can never pass the read index, which means I only overwrite slots I have already read. When the pass ends, the positions from the write index to the end still hold stale values, so I fill them with zeros; without that step the old tags would stay at the back. Each slot is read once and written at most once, so the time is O(n), and I store only the two indices, so the extra space is O(1).\n",
   },
   {
-    dir: "arena-03/highest-reading",
+    dir: "arena-03/guild-muster",
     meta: meta18,
     components: components18,
     followups: followups18,
+    problemMd: "# Guild Muster\n\nTwo guild companies, East and West, march into the square for the spring muster. Each company's clerk hands over a roll of badge numbers written in non-decreasing order. A badge can appear more than once on a roll (the clerk called it twice), and the same badge can appear on both rolls (a member who belongs to both companies).\n\nThe herald needs the joint parade order: every badge that appears on either roll, exactly once, from the smallest number to the largest.\n\nReturn that list. Both rolls are already in order, so the herald expects the job done in one walk down the two rolls, without sorting anything again.\n",
+    explainMd: "Both rolls are sorted, so this is the merge step of merge sort with one extra rule: never place the same badge twice. I keep an index on each roll and always take the smaller front badge, taking East's on a tie. Because badges reach the parade in ascending order, all copies of a badge arrive back to back, so a badge is a repeat exactly when it equals the parade's last entry. One check, parade empty or back different, handles repeats on one roll and badges on both rolls. When one roll runs out I drain the other through the same check, because its tail can still repeat itself or start with the badge I just placed. Each step moves one index forward with constant work, so it is O(n plus m) time and O(1) extra space beside the answer. A set would also work but costs a log factor and a second copy of every badge.\n",
+  },
+  {
+    dir: "arena-03/highest-reading",
+    meta: meta19,
+    components: components19,
+    followups: followups19,
     problemMd: "# Highest Reading\n\nA weather probe logs one integer reading per minute into the array `readings`. Return the highest reading in the log.\n\nThe log holds at least one reading. Readings can be negative, and the same value can appear more than once.\n",
     explainMd: "I keep one variable, the highest reading seen so far, and start it at the first reading rather than at zero, because every reading could be negative and zero might never appear in the log. Then I walk the rest of the array, all the way to the last position, and replace the best whenever a reading is larger. The invariant is that after each step the variable holds the maximum of everything visited, so at the end it holds the maximum of the whole log. Each reading is compared once, so the time is O(n), and I store only that one value and an index, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/pair-to-target",
-    meta: meta19,
-    components: components19,
-    followups: followups19,
+    meta: meta20,
+    components: components20,
+    followups: followups20,
     problemMd: "# Pair to Target\n\nYou are given an integer array `nums` and an integer `target`. Exactly two different positions hold values that add up to `target`. Return those two positions, smaller index first.\n\nPositions start at 0. The same position may not be used twice, but two different positions may hold equal values.\n",
     explainMd: "I scan the array once. For each value, the partner it needs is target minus that value, so instead of searching for it I look it up. I keep a hash map from values I have already passed to their positions. If the partner is in the map, its position and the current one are the answer, and the stored position is always the smaller. Otherwise I record the current value and move on. I check before I insert, so an element never pairs with itself, while two equal values at different positions still match. Each step is one average constant-time lookup plus one insert, so the time is O(n), and the map holds at most n entries, so the space is O(n).\n",
   },
   {
     dir: "arena-03/richest-run",
-    meta: meta20,
-    components: components20,
-    followups: followups20,
+    meta: meta21,
+    components: components21,
+    followups: followups21,
     problemMd: "# Richest Run\n\nA market stall writes down its net takings for each day in the array `ledger`: a positive value is a profit, a negative value a loss. A run is one or more consecutive days. Return the largest total any run can reach.\n\nThe run must hold at least one day, so if every day is a loss the answer is still negative. Totals can grow far beyond what a 32-bit integer holds.\n",
     explainMd: "I walk the ledger once and keep two 64-bit totals. The first, run, is the richest run that ends on the current day. For each new day I either carry run on by adding the day, or throw it away and start fresh with the day alone, whichever is larger; carrying on loses exactly when run has gone negative. The second, best, is the richest run seen anywhere, and I compare it with run on every day, because the answer can end on any day. I seed best from the first day rather than from zero, since every day could be a loss and the run must hold at least one day, and I use long long because totals can reach about 10 to the 14. Each day is handled once, so the time is O(n), and I store only the two totals, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/second-summit",
-    meta: meta21,
-    components: components21,
-    followups: followups21,
+    meta: meta22,
+    components: components22,
+    followups: followups22,
     problemMd: "# Second Summit\n\nA hiking club logs every summit its members reach as one integer in `peaks`: the height in metres above base camp. The club hands a silver pin to the second-highest distinct height in the log.\n\nReturn that height. Equal heights share a place, so if the highest height appears three times, the silver height is the tallest one strictly below it. If every logged height is the same (a log with one entry included), there is no silver height: return `-1`.\n\nSolve it without sorting: one walk over the log is enough.\n",
     explainMd: "I keep two running values while reading the log once: the highest height so far, seeded from the first entry, and the silver height, seeded at minus one because heights are never negative, so minus one can only mean there is no silver yet. When a height beats the top, the old top drops into silver before the new one takes its place, which keeps a rising log correct. Otherwise a height becomes silver only if it is strictly below the top and above the current silver, so a repeated top never counts twice. After the loop, silver is the answer, or minus one if every height was equal. Each height is compared a constant number of times, so the time is O(n), and I store only two values and an index, so the extra space is O(1).\n",
   },
   {
     dir: "arena-03/ticket-roll",
-    meta: meta22,
-    components: components22,
-    followups: followups22,
+    meta: meta23,
+    components: components23,
+    followups: followups23,
     problemMd: "# Ticket Roll\n\nA ferry office prints boarding tickets onto one long paper roll, and `tickets` lists the numbers on it from the start of the roll to the end. The printer only counts upward: when a ticket jams, it reprints the same number straight away, so a number can repeat in a row, but it should never be followed by a smaller one.\n\nAudit the roll. If any number is smaller than the number right before it, someone has spliced the roll: void it by leaving `tickets` empty. Otherwise shrink `tickets` in place so that each number appears exactly once, still in order.\n\nThe office has no room for a second roll: use only a constant amount of extra memory.\n",
     explainMd: "I split the job into an audit and a fold. For the audit I compare every ticket with the one just before it; if any is smaller, the roll was spliced, so I clear it and stop. Neighbours are enough because order is transitive. Once the roll is known to be in order, every copy of a number sits right after its first copy, so the fold is two pointers: a write index starting at one and a read index walking the roll. I copy a number forward only when it differs from the last number kept at write minus one, then resize the vector to write so the stale tail disappears. Both passes touch each ticket once, so the time is O(n), and since every copy lands on a slot already read, the extra space is O(1).\n",
   },

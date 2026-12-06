@@ -117,7 +117,7 @@ describe("indexMismatches", () => {
     expect(indexMismatches(index as IndexRow[], packageRefs())).toEqual([]);
   });
 
-  it("lists all eight arena 3 battles in sheet order", () => {
+  it("lists all nine arena 3 battles in sheet order", () => {
     const view = arenaView(index as IndexRow[], packageRefs(), 3);
     expect(view?.battles.map((b) => [b.sheetNo, b.slug])).toEqual([
       [39, "highest-reading"],
@@ -125,6 +125,7 @@ describe("indexMismatches", () => {
       [41, "ticket-roll"],
       [43, "banner-wheel"],
       [45, "empty-slots-last"],
+      [46, "guild-muster"],
       [53, "pair-to-target"],
       [54, "beacon-bands"],
       [56, "richest-run"],

@@ -1,0 +1,126 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "pour-into-set",
+        "title": "Pour both rolls into a set",
+        "lines": [
+          "set<int> seen(east.begin(), east.end());  // each badge kept once, in ascending order",
+          "seen.insert(west.begin(), west.end());"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why does a std::set give the right parade?",
+          "options": [
+            "It stores each value once and iterates in ascending order, which is exactly what the herald wants",
+            "It keeps every call, repeats included",
+            "It remembers the order the clerks wrote"
+          ],
+          "answer": 0
+        },
+        "mistake": "An unordered_set also drops repeats, but it lists badges in no particular order, so the parade would still need a sort."
+      },
+      {
+        "id": "list-the-set",
+        "title": "List the set",
+        "lines": ["return vector<int>(seen.begin(), seen.end());"],
+        "edge": false,
+        "why": {
+          "prompt": "What does this brute force cost?",
+          "options": [
+            "O((n + m) log(n + m)) time and O(n + m) extra space for the set",
+            "O(n + m) time and O(1) extra space",
+            "O(n · m) time"
+          ],
+          "answer": 0
+        },
+        "mistake": "Calling this O(n + m) forgets that each insert into a balanced tree costs a log factor."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "open-parade",
+        "title": "Open the parade",
+        "lines": [
+          "vector<int> parade;",
+          "parade.reserve(east.size() + west.size());",
+          "size_t i = 0, j = 0;  // the next unread badge on each roll"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why reserve n + m slots?",
+          "options": [
+            "The parade can never be longer than both rolls together, so it never reallocates",
+            "The parade always has exactly n + m badges",
+            "reserve removes repeats"
+          ],
+          "answer": 0
+        },
+        "mistake": "Using resize instead of reserve fills the parade with n + m zeros before the first badge arrives."
+      },
+      {
+        "id": "skip-repeats",
+        "title": "The repeat check",
+        "lines": [
+          "// Badges arrive in ascending order, so a repeat can only match the last badge placed.",
+          "auto call = [&](int badge) {",
+          "    if (parade.empty() || parade.back() != badge) parade.push_back(badge);",
+          "};"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why is comparing with parade.back() enough?",
+          "options": [
+            "In an ascending stream all copies of a badge arrive back to back, so an earlier copy must be the last entry",
+            "Repeats only ever appear across the two rolls",
+            "The parade is searched from the back for speed"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting from a sentinel such as last = -1 instead of checking parade.empty() drops a real badge -1; badges can be negative."
+      },
+      {
+        "id": "merge-heads",
+        "title": "Merge the two fronts",
+        "lines": [
+          "// Invariant: parade holds every distinct badge below min(east[i], west[j]), ascending, once each.",
+          "while (i < east.size() && j < west.size()) {",
+          "    if (east[i] <= west[j]) call(east[i++]);",
+          "    else call(west[j++]);",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "What happens when both fronts show the same badge?",
+          "options": [
+            "East's copy is placed, and West's copy is skipped by the repeat check on a later step",
+            "Both copies are placed",
+            "The loop must advance both indices or it never ends"
+          ],
+          "answer": 0
+        },
+        "mistake": "Handling ties by placing once and advancing both indices, with no back() check, still lets a badge called twice on one roll through."
+      },
+      {
+        "id": "drain-rest",
+        "title": "Drain the leftover roll",
+        "lines": [
+          "while (i < east.size()) call(east[i++]);  // the tail can still repeat itself",
+          "while (j < west.size()) call(west[j++]);",
+          "return parade;"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why do the leftover badges still go through call?",
+          "options": [
+            "The tail can repeat itself or start with the badge just placed from the other roll",
+            "They never need checking because the other roll is empty",
+            "call sorts the tail"
+          ],
+          "answer": 0
+        },
+        "mistake": "Draining only one roll, or pushing the tail without the check, loses badges or doubles them."
+      }
+    ]
+  }
+}
