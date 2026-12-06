@@ -1,0 +1,20 @@
+{
+  "cues": [
+    "The input is promised (or must be proved) to be in non-decreasing order, so equal values sit next to each other",
+    "The answer must be written back into the same array with constant extra memory",
+    "Being in order is a property of neighbouring pairs only"
+  ],
+  "misleadingCues": [
+    "\"Remove duplicates\" suggests a set, but the order already groups every copy, and a set costs O(n) memory",
+    "\"Check if sorted\" suggests sorting a copy and comparing, which is O(n log n) for an O(n) question"
+  ],
+  "cards": ["two-pointers", "linear-scan", "hashing"],
+  "threats": [
+    "A long run of one repeated number",
+    "A roll that goes down only in its last slot",
+    "A drop right after a run of reprints",
+    "Stale numbers left behind the kept prefix",
+    "A single ticket",
+    "n = 200,000 copies of one number"
+  ]
+}

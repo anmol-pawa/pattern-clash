@@ -64,6 +64,9 @@ import followups19 from "@/content/problems/arena-03/richest-run/followups.json"
 import { meta as meta20 } from "@/content/problems/arena-03/second-summit/meta";
 import components20 from "@/content/problems/arena-03/second-summit/components.json" with { type: "json" };
 import followups20 from "@/content/problems/arena-03/second-summit/followups.json" with { type: "json" };
+import { meta as meta21 } from "@/content/problems/arena-03/ticket-roll/meta";
+import components21 from "@/content/problems/arena-03/ticket-roll/components.json" with { type: "json" };
+import followups21 from "@/content/problems/arena-03/ticket-roll/followups.json" with { type: "json" };
 
 export const PACKAGES: readonly RawPackage[] = [
   {
@@ -233,5 +236,13 @@ export const PACKAGES: readonly RawPackage[] = [
     followups: followups20,
     problemMd: "# Second Summit\n\nA hiking club logs every summit its members reach as one integer in `peaks`: the height in metres above base camp. The club hands a silver pin to the second-highest distinct height in the log.\n\nReturn that height. Equal heights share a place, so if the highest height appears three times, the silver height is the tallest one strictly below it. If every logged height is the same (a log with one entry included), there is no silver height: return `-1`.\n\nSolve it without sorting: one walk over the log is enough.\n",
     explainMd: "I keep two running values while reading the log once: the highest height so far, seeded from the first entry, and the silver height, seeded at minus one because heights are never negative, so minus one can only mean there is no silver yet. When a height beats the top, the old top drops into silver before the new one takes its place, which keeps a rising log correct. Otherwise a height becomes silver only if it is strictly below the top and above the current silver, so a repeated top never counts twice. After the loop, silver is the answer, or minus one if every height was equal. Each height is compared a constant number of times, so the time is O(n), and I store only two values and an index, so the extra space is O(1).\n",
+  },
+  {
+    dir: "arena-03/ticket-roll",
+    meta: meta21,
+    components: components21,
+    followups: followups21,
+    problemMd: "# Ticket Roll\n\nA ferry office prints boarding tickets onto one long paper roll, and `tickets` lists the numbers on it from the start of the roll to the end. The printer only counts upward: when a ticket jams, it reprints the same number straight away, so a number can repeat in a row, but it should never be followed by a smaller one.\n\nAudit the roll. If any number is smaller than the number right before it, someone has spliced the roll: void it by leaving `tickets` empty. Otherwise shrink `tickets` in place so that each number appears exactly once, still in order.\n\nThe office has no room for a second roll: use only a constant amount of extra memory.\n",
+    explainMd: "I split the job into an audit and a fold. For the audit I compare every ticket with the one just before it; if any is smaller, the roll was spliced, so I clear it and stop. Neighbours are enough because order is transitive. Once the roll is known to be in order, every copy of a number sits right after its first copy, so the fold is two pointers: a write index starting at one and a read index walking the roll. I copy a number forward only when it differs from the last number kept at write minus one, then resize the vector to write so the stale tail disappears. Both passes touch each ticket once, so the time is O(n), and since every copy lands on a slot already read, the extra space is O(1).\n",
   },
 ];
