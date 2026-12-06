@@ -1,0 +1,20 @@
+{
+  "cues": [
+    "Two inputs are each already sorted, and the output must be sorted too",
+    "Each value must appear once even though it can repeat inside one input or across both",
+    "The statement asks for one walk down the inputs rather than sorting again"
+  ],
+  "misleadingCues": [
+    "\"Each badge once\" suggests a hash set, which loses the order and still needs a sort",
+    "\"Is this badge already in the parade?\" suggests a linear search of the parade, which is quadratic"
+  ],
+  "cards": ["two-pointers", "linear-scan", "hashing", "sorting"],
+  "threats": [
+    "One roll is empty",
+    "A badge called many times on the same roll",
+    "The same badge on both rolls",
+    "A leftover tail that repeats itself or starts with the badge just placed",
+    "Negative badges and zero",
+    "200,000 distinct badges"
+  ]
+}

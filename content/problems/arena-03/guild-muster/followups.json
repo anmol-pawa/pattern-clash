@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "The herald now wants only the members who belong to both companies, still in ascending order and each once. What changes?",
+    "changedConstraint": "intersection instead of union",
+    "newApproach": "Same two pointers: advance whichever front is smaller without placing it; when the fronts are equal, place the badge if it differs from the last one placed and advance both",
+    "newComplexity": "O(n + m) time, O(1) extra space",
+    "options": [
+      "Advance the smaller front; place a badge only when both fronts match, with the same repeat check",
+      "Take the union and delete badges that appear once",
+      "Binary search every East badge in West, which is faster in every case"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Before the muster, the herald just asks whether badge x is on East's roll. The roll might not be sorted this time. How do you answer, and what changes if it is sorted?",
+    "changedConstraint": "a single membership query",
+    "newApproach": "Unsorted: a linear search, returning the first index holding x or -1, O(n). Sorted: binary search for the first badge not below x, O(log n)",
+    "newComplexity": "O(n) unsorted, O(log n) sorted, O(1) space",
+    "options": [
+      "Linear search on an unsorted roll; binary search when it is sorted",
+      "Sort the roll first, then binary search, which is always fastest for one query",
+      "Build a hash set, which is O(1) for a single query including the build"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Eight companies arrive, each with its own sorted roll. How do you build the parade?",
+    "changedConstraint": "k sorted rolls instead of two",
+    "newApproach": "Put each roll's front badge in a min-heap with its roll number; pop the smallest, place it through the repeat check, and push that roll's next badge",
+    "newComplexity": "O(N log k) time for N badges in total, O(k) extra space",
+    "options": [
+      "A min-heap of the k fronts with the same repeat check",
+      "Merge the rolls two at a time from left to right, which is always O(N)",
+      "Concatenate everything and use the two-pointer merge"
+    ],
+    "answer": 0
+  }
+]

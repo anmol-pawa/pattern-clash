@@ -456,8 +456,8 @@
   "sheetTitle": "Linear Search",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "guild-muster",
+  "status": "shipped"
  },
  {
   "sheetNo": 47,
@@ -466,8 +466,8 @@
   "sheetTitle": "Find the Union",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "guild-muster",
+  "status": "shipped"
  },
  {
   "sheetNo": 48,
