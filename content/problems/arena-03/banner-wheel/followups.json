@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "The operator can now crank the wheel backwards: each turn moves every banner one slot away from the gate, and the last banner swings round to the gate. What changes?",
+    "changedConstraint": "turn the wheel right instead of left",
+    "newApproach": "A right turn by k is a left turn by (n − k) mod n; or keep k and flip in the order whole wheel, first k, then the rest",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Use (n − k) mod n with the same three flips, or flip the whole wheel first",
+      "Run the left turn n times",
+      "Copy into a second wheel; right turns cannot be done in place"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Each swap now costs a crane lift, so the operator wants every banner moved exactly once, still with O(1) extra memory. How?",
+    "changedConstraint": "move every banner exactly once",
+    "newApproach": "Cycle leaders: starting from each of the first gcd(n, k) slots, carry the displaced banner to slot (j − k) mod n until the cycle closes; the gcd counts the cycles",
+    "newComplexity": "O(n) time, O(1) space, n moves",
+    "options": [
+      "Follow gcd(n, k) cycles, carrying one banner at a time to its final slot",
+      "Use the three flips, which already move each banner once",
+      "Sort the banners by their final slot"
+    ],
+    "answer": 0
+  }
+]

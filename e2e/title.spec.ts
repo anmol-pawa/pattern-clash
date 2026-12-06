@@ -6,7 +6,7 @@ const ARENA_1 = ["kite-loom", "mirror-plate", "tile-yard", "echo-lock", "drill-r
 /** Arena 2 battles in sheet order (rows 32-37). */
 const ARENA_2 = ["drift-shelf", "night-regatta", "tidy-crews", "quarry-pick"];
 /** Arena 3 battles in sheet order (rows 39-42, 45, 53, 54, 56). */
-const ARENA_3 = ["highest-reading", "second-summit", "ticket-roll", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
+const ARENA_3 = ["highest-reading", "second-summit", "ticket-roll", "banner-wheel", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
 const OPEN: readonly (readonly [number, readonly string[]])[] = [
   [1, ARENA_1],
   [2, ARENA_2],
