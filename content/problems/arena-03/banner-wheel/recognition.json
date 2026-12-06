@@ -1,0 +1,20 @@
+{
+  "cues": [
+    "Every element shifts the same number of places around a ring, so the answer is two blocks of the input in swapped order",
+    "The shift count can be far larger than the array, so only its remainder modulo n matters",
+    "The array must be rewritten in place with constant extra memory"
+  ],
+  "misleadingCues": [
+    "\"Repeat the turn d times\" suggests simulating each turn, which is O(n·d) and hopeless at d = 10¹⁸",
+    "Modular index arithmetic suggests copying into a second array, which costs O(n) memory"
+  ],
+  "cards": ["two-pointers", "linear-scan", "number-theory"],
+  "threats": [
+    "A crank count of 10¹⁸, far beyond n",
+    "A crank count that is an exact multiple of n",
+    "A crank count above 2³¹ that an int cannot hold",
+    "A single banner",
+    "Flips done in the order that turns the wheel right",
+    "n = 200,000 with k near n / 2"
+  ]
+}

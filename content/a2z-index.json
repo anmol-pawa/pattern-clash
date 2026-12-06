@@ -426,8 +426,8 @@
   "sheetTitle": "Left Rotate an array by one place",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "banner-wheel",
+  "status": "shipped"
  },
  {
   "sheetNo": 44,
@@ -436,8 +436,8 @@
   "sheetTitle": "Left rotate an array by D places",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "banner-wheel",
+  "status": "shipped"
  },
  {
   "sheetNo": 45,

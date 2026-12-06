@@ -1,0 +1,122 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "fold-for-copy",
+        "title": "Fold the crank count",
+        "lines": [
+          "const int n = (int)banners.size();",
+          "const int k = (int)(turns % n);  // n turns bring every banner home"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why is turns % n enough?",
+          "options": [
+            "After n turns every banner is back where it started, so only the leftover turns move anything",
+            "turns is always smaller than n",
+            "The modulo sorts the banners"
+          ],
+          "answer": 0
+        },
+        "mistake": "Using turns itself as an index walks far off the end of the wheel when turns is larger than n."
+      },
+      {
+        "id": "copy-from-shift",
+        "title": "Read each banner into a second wheel",
+        "lines": [
+          "vector<int> turned(n);",
+          "for (int i = 0; i < n; ++i) turned[i] = banners[(i + k) % n];  // slot i now shows what stood k slots further on",
+          "banners = turned;"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does slot i end up with banners[(i + k) % n]?",
+          "options": [
+            "Each turn moves a banner one slot towards the gate, so after k turns slot i holds the banner that was k slots behind it, wrapping round the ring",
+            "Slot i keeps its own banner",
+            "It holds banners[i − k]"
+          ],
+          "answer": 0
+        },
+        "mistake": "Writing turned[(i + k) % n] = banners[i] turns the wheel the other way."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "fold-turns",
+        "title": "Fold the crank count",
+        "lines": [
+          "const int n = (int)banners.size();",
+          "// n turns bring every banner home; fold in long long because turns reaches 10^18",
+          "const int k = (int)(turns % n);"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why fold before narrowing to int?",
+          "options": [
+            "turns % n is below n, so it fits an int; casting turns first throws away its high bits",
+            "int is faster than long long for the modulo",
+            "It does not matter in which order they happen"
+          ],
+          "answer": 0
+        },
+        "mistake": "(int)turns % n keeps only the low 32 bits of the count, so a crank counter past 2^31 lands the wheel on the wrong banner."
+      },
+      {
+        "id": "flip-helper",
+        "title": "A two-pointer flip",
+        "lines": [
+          "auto flip = [&](int lo, int hi) {",
+          "    while (lo < hi) swap(banners[lo++], banners[hi--]);  // swap the ends, walk inwards",
+          "};"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does flip need no extra memory?",
+          "options": [
+            "It swaps the outermost pair and moves both pointers inwards, so each banner is moved once and nothing is copied out",
+            "It builds a reversed copy and writes it back",
+            "It uses recursion, which is free"
+          ],
+          "answer": 0
+        },
+        "mistake": "Looping while lo <= hi is harmless, but walking lo to hi with a single pointer reverses nothing."
+      },
+      {
+        "id": "flip-blocks",
+        "title": "Flip the two blocks",
+        "lines": [
+          "flip(0, k - 1);  // the k banners that will move to the back",
+          "flip(k, n - 1);  // the n - k banners that will move to the front"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Where does the first block end?",
+          "options": [
+            "At k − 1: indices 0..k−1 are the k banners that leave the gate",
+            "At k",
+            "At n − k"
+          ],
+          "answer": 0
+        },
+        "mistake": "flip(0, k) drags banner k into the front block, and it ends up in the wrong place."
+      },
+      {
+        "id": "flip-whole",
+        "title": "Flip the whole wheel",
+        "lines": ["flip(0, n - 1);  // swaps the blocks' places and restores each block's own order"],
+        "edge": true,
+        "why": {
+          "prompt": "Why must the whole-wheel flip come last for a left turn?",
+          "options": [
+            "Flipping everything swaps the blocks and undoes each block's earlier flip; flipping the whole wheel first turns it to the right instead",
+            "The order of the three flips never matters",
+            "It must come first so the blocks are sorted"
+          ],
+          "answer": 0
+        },
+        "mistake": "Flipping the whole wheel first, then the blocks, turns the wheel k slots to the right."
+      }
+    ]
+  }
+}
