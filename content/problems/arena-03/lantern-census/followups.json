@@ -1,0 +1,38 @@
+[
+  {
+    "twist": "Two panes arrived without partners this time, with different codes. Can you still find both in one pass and O(1) space?",
+    "changedConstraint": "two strays instead of one",
+    "newApproach": "Fold everything to get a ^ b, which is non-zero; pick its lowest set bit, then fold again, splitting the codes by that bit: each half contains one stray and only whole pairs",
+    "newComplexity": "O(m) time, O(1) extra space",
+    "options": [
+      "XOR all to get a ^ b, split the codes by one set bit of it, and fold each half",
+      "XOR all and the result is the two strays added together",
+      "It cannot be done without a hash map"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The glassworks now ships panes in threes: every code appears exactly three times except the stray. Does the XOR fold still work?",
+    "changedConstraint": "triples instead of pairs",
+    "newApproach": "XOR no longer cancels (x ^ x ^ x = x). Count set bits per position modulo 3 across all codes (32 counters, or the ones/twos bit-state trick); the bits left over form the stray",
+    "newComplexity": "O(32 · m) time, O(1) extra space",
+    "options": [
+      "Count each bit position modulo 3; the leftover bits are the stray",
+      "XOR still works because three is odd",
+      "Sort and step by two"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "Instead of one dark lantern, the watch reports that one number on the street list was written twice and so another is missing. Find both.",
+    "changedConstraint": "one repeat plus one missing",
+    "newApproach": "Fold the list together with every slot number to get repeat ^ missing and split by a set bit as in the two-stray case; or use the sum and the sum of squares in long long to solve two equations",
+    "newComplexity": "O(n) time, O(1) extra space",
+    "options": [
+      "XOR with every slot number gives repeat ^ missing; split by a set bit, then check which one appears in the list",
+      "The single XOR fold already returns the missing number",
+      "Only sorting can separate the two"
+    ],
+    "answer": 0
+  }
+]

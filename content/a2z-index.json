@@ -476,8 +476,8 @@
   "sheetTitle": "Find missing number in an array",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "lantern-census",
+  "status": "shipped"
  },
  {
   "sheetNo": 49,
@@ -496,8 +496,8 @@
   "sheetTitle": "Find the number that appears once, and other numbers twice.",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "lantern-census",
+  "status": "shipped"
  },
  {
   "sheetNo": 51,
