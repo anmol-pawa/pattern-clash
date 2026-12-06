@@ -406,8 +406,8 @@
   "sheetTitle": "Check if the array is sorted",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "ticket-roll",
+  "status": "shipped"
  },
  {
   "sheetNo": 42,
@@ -416,8 +416,8 @@
   "sheetTitle": "Remove duplicates from Sorted array",
   "kind": "problem",
   "arena": 3,
-  "slug": null,
-  "status": "todo"
+  "slug": "ticket-roll",
+  "status": "shipped"
  },
  {
   "sheetNo": 43,

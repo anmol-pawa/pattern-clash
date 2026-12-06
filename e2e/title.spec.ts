@@ -5,8 +5,8 @@ import { problemOrThrow } from "../lib/content/testing";
 const ARENA_1 = ["kite-loom", "mirror-plate", "tile-yard", "echo-lock", "drill-ranks", "stair-herald", "relay-lanterns", "tide-motto", "moss-rings", "flag-ledger", "gate-tally"];
 /** Arena 2 battles in sheet order (rows 32-37). */
 const ARENA_2 = ["drift-shelf", "night-regatta", "tidy-crews", "quarry-pick"];
-/** Arena 3 battles in sheet order (rows 39, 45, 53, 54, 56). */
-const ARENA_3 = ["highest-reading", "second-summit", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
+/** Arena 3 battles in sheet order (rows 39-42, 45, 53, 54, 56). */
+const ARENA_3 = ["highest-reading", "second-summit", "ticket-roll", "empty-slots-last", "pair-to-target", "beacon-bands", "richest-run"];
 const OPEN: readonly (readonly [number, readonly string[]])[] = [
   [1, ARENA_1],
   [2, ARENA_2],

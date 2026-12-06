@@ -87,4 +87,8 @@ export const TEST_LOADERS: Readonly<Record<string, TestLoader>> = {
     const [tests, gen] = await Promise.all([import("@/content/problems/arena-03/second-summit/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-03/second-summit/gen")]);
     return { tests: tests.default, generator: gen.generator };
   },
+  "ticket-roll": async () => {
+    const [tests, gen] = await Promise.all([import("@/content/problems/arena-03/ticket-roll/tests.json", { with: { type: "json" } }), import("@/content/problems/arena-03/ticket-roll/gen")]);
+    return { tests: tests.default, generator: gen.generator };
+  },
 };

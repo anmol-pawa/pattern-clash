@@ -1,0 +1,26 @@
+[
+  {
+    "twist": "The office now allows each number at most twice on the roll (one original, one reprint). Keep up to two copies of every number, in place. What changes?",
+    "changedConstraint": "keep at most two copies of each number",
+    "newApproach": "Same write index, but compare with tickets[write − 2]: a number may be copied forward unless the two kept slots before write already hold it",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Compare each number with tickets[write − 2] instead of tickets[write − 1]",
+      "Run the one-copy version twice",
+      "Count every number in a hash map first"
+    ],
+    "answer": 0
+  },
+  {
+    "twist": "The roll may have been started from the middle: it is fine if it is a non-decreasing sequence rotated by some amount, like [7, 9, 2, 4]. How do you audit that?",
+    "changedConstraint": "a rotated non-decreasing roll counts as in order",
+    "newApproach": "Count the drops between neighbours, including the wrap-around pair (last, first); the roll is a rotation of an ordered one exactly when there is at most one drop",
+    "newComplexity": "O(n) time, O(1) space",
+    "options": [
+      "Count drops around the circle; at most one is allowed",
+      "Sort a copy and compare",
+      "Check only the first and last numbers"
+    ],
+    "answer": 0
+  }
+]

@@ -1,0 +1,125 @@
+{
+  "tiers": {
+    "brute": [
+      {
+        "id": "audit-by-sorting",
+        "title": "Compare with a sorted copy",
+        "lines": [
+          "vector<int> ordered(tickets.begin(), tickets.end());",
+          "sort(ordered.begin(), ordered.end());",
+          "if (ordered != tickets) {",
+          "    tickets.clear();  // some number went down",
+          "    return;",
+          "}"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "Why does an unchanged sort prove the roll is in order?",
+          "options": [
+            "Sorting a sequence that never goes down leaves it exactly as it was",
+            "sort removes the repeats",
+            "Two vectors compare equal whenever they hold the same numbers in any order"
+          ],
+          "answer": 0
+        },
+        "mistake": "Sorting tickets itself instead of a copy hides the splice: the roll is always in order afterwards."
+      },
+      {
+        "id": "rebuild-from-set",
+        "title": "Rebuild from a set",
+        "lines": [
+          "const set<int> distinct(tickets.begin(), tickets.end());",
+          "tickets.assign(distinct.begin(), distinct.end());"
+        ],
+        "edge": false,
+        "why": {
+          "prompt": "What does the set add, and what does it cost?",
+          "options": [
+            "It keeps one copy of each number in order, at O(log n) per insert and O(n) extra memory",
+            "Nothing; it is free",
+            "It sorts the roll in O(n)"
+          ],
+          "answer": 0
+        },
+        "mistake": "An unordered_set drops the repeats but hands the numbers back in no particular order."
+      }
+    ],
+    "optimal": [
+      {
+        "id": "audit-pairs",
+        "title": "Audit every neighbouring pair",
+        "lines": [
+          "const int n = (int)tickets.size();",
+          "for (int i = 1; i < n; ++i) {",
+          "    // equal neighbours are reprints, not a splice",
+          "    if (tickets[i] < tickets[i - 1]) { tickets.clear(); return; }",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why is checking neighbours enough to prove the whole roll never goes down?",
+          "options": [
+            "Order is transitive: if each number is at least the one before it, it is at least every earlier one",
+            "Splices only ever happen at the start of a roll",
+            "It is not enough; every pair must be compared"
+          ],
+          "answer": 0
+        },
+        "mistake": "Stopping the loop at n − 1 skips the last pair, and a splice in the final slot slips through."
+      },
+      {
+        "id": "write-slot",
+        "title": "Keep the first ticket",
+        "lines": ["int write = 1;  // tickets[0] is always kept; the next new number lands at index 1"],
+        "edge": false,
+        "why": {
+          "prompt": "Why can write start at 1?",
+          "options": [
+            "The first ticket is always a new number, so it stays where it is",
+            "Index 0 is a header",
+            "The roll has at least two tickets"
+          ],
+          "answer": 0
+        },
+        "mistake": "Starting write at 0 and comparing with tickets[write − 1] reads before the start of the roll."
+      },
+      {
+        "id": "keep-new-numbers",
+        "title": "Copy each new number forward",
+        "lines": [
+          "for (int read = 1; read < n; ++read) {",
+          "    // tickets[write - 1] is the newest number kept so far",
+          "    if (tickets[read] != tickets[write - 1]) tickets[write++] = tickets[read];",
+          "}"
+        ],
+        "edge": true,
+        "why": {
+          "prompt": "Why compare with tickets[write − 1] rather than search all the kept numbers?",
+          "options": [
+            "The roll is in order, so every copy of a number sits next to its first copy; only the newest kept number can repeat",
+            "Searching would also work in O(1)",
+            "tickets[write − 1] is always the smallest number"
+          ],
+          "answer": 0
+        },
+        "mistake": "Erasing each reprint on the spot shifts the rest of the roll every time: O(n²) on a long run of one number."
+      },
+      {
+        "id": "trim-roll",
+        "title": "Cut off the stale tail",
+        "lines": ["tickets.resize(write);  // positions from write onward hold stale copies"],
+        "edge": true,
+        "why": {
+          "prompt": "Why is resize needed after the loop?",
+          "options": [
+            "The slots from write onward still hold old numbers, and the caller reads the whole vector",
+            "resize sorts the kept numbers",
+            "It frees the memory of the set"
+          ],
+          "answer": 0
+        },
+        "mistake": "Without the resize, [1, 1, 2] comes back as [1, 2, 2]: the old copy of 2 stays at the back."
+      }
+    ]
+  }
+}
