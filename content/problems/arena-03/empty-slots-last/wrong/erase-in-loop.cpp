@@ -1,5 +1,5 @@
 // Correct answers, wrong growth: erasing an empty slot shifts every later value one place left. With many empty
-// slots near the front that is on the order of n^2 element moves (about n^2 / 2 on the half-empty perf shelf).
+// slots near the front that is on the order of n^2 element moves (about n^2 on the mostly empty perf shelf).
 class Solution {
 public:
     void emptySlotsLast(vector<int>& slots) {

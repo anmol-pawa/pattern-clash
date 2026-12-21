@@ -47,9 +47,10 @@ test("arena renders the demo battle at 60 fps and fits the viewport", async ({ p
 
   const [median, p95] = await frameTimes(page, 125);
   info.annotations.push({ type: "frame-time", description: `median ${median.toFixed(2)} ms, p95 ${p95.toFixed(2)} ms` });
-  if (browserName === "webkit") {
-    // Headless WebKit on Windows draws WebGL in software (no GPU), so it cannot stand in for a real iPhone's
-    // frame rate; record it and only require that the arena is animating. Real-device fps is the P0.6 check.
+  if (browserName === "webkit" || process.env.CI) {
+    // Headless WebKit on Windows and hosted CI runners draw WebGL in software (no GPU), so neither can stand in for
+    // a real device's frame rate; record it and only require that the arena is animating. Real-device fps is the
+    // P0.6 check, and the strict budget below still applies to local runs.
     expect(median).toBeLessThan(100);
   } else {
     expect(median).toBeLessThan(17.5);

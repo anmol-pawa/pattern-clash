@@ -9,7 +9,7 @@ export const meta: PackageMeta = {
   patterns: ["two-pointers", "linear-scan"],
   similar: [{ name: "LeetCode 283. Move Zeroes", url: "https://leetcode.com/problems/move-zeroes/" }],
   sheetRef: { sheetNo: [45], step: 3 },
-  limits: { timeMs: 2000 },
+  limits: { timeMs: 1000 },
   driver: {
     kind: "function",
     name: "emptySlotsLast",
