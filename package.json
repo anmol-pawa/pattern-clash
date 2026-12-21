@@ -8,9 +8,9 @@
   },
   "scripts": {
     "predev": "node scripts/copy-toolchain.mjs",
-    "dev": "next dev",
+    "dev": "node scripts/copy-toolchain.mjs && next dev",
     "prebuild": "node scripts/copy-toolchain.mjs",
-    "build": "next build",
+    "build": "node scripts/copy-toolchain.mjs && next build",
     "start": "next start",
     "lint": "eslint --ignore-pattern \"public/toolchain/**\"",
     "typecheck": "tsc --noEmit",
