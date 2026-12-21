@@ -4,8 +4,8 @@
  *
  * The edge group plants each trap on purpose: an empty slot before parcels whose order a front/back swap would scramble,
  * a parcel after an empty slot (a compaction that never clears the tail leaves a stale copy), all-empty and
- * all-parcel shelves, and negative tags (only 0 marks an empty slot). One perf shelf has its whole first half empty, so
- * erasing each empty slot shifts about n²/2 values.
+ * all-parcel shelves, and negative tags (only 0 marks an empty slot). One perf shelf is empty except for its last 1,000 slots, so
+ * erasing each empty slot shifts about n² values.
  */
 import { nextRandom } from "@/lib/battle/rng";
 import type { PackageGenerator, PackageGroup } from "@/lib/content/schema";
@@ -51,12 +51,12 @@ export const EDGE_SHELVES: readonly (readonly number[])[] = [
 
 export function cases(seed: number): Record<PackageGroup, number[][]> {
   const rng = new Rng((seed ^ 0x3c6ef372) >>> 0);
-  const halfEmpty = [...Array.from({ length: MAX_N / 2 }, () => 0), ...randomShelf(rng, MAX_N / 2, LIMIT, 0)];
+  const mostlyEmpty = [...Array.from({ length: MAX_N - 1000 }, () => 0), ...randomShelf(rng, 1000, LIMIT, 0)];
   return {
     basic: Array.from({ length: 6 }, () => randomShelf(rng, rng.int(1, 8), 9, 40)),
     edge: EDGE_SHELVES.map((shelf) => [...shelf]),
     random: Array.from({ length: 20 }, () => randomShelf(rng, rng.int(10, 2000), LIMIT, rng.int(10, 70))),
-    perf: [halfEmpty, randomShelf(rng, MAX_N, LIMIT, 30)],
+    perf: [mostlyEmpty, randomShelf(rng, MAX_N, LIMIT, 30)],
   };
 }
 
